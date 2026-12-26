@@ -10,6 +10,14 @@ Aplikacja ACAP (Axis Camera Application Platform) dla kamer AXIS (AXIS OS 11.x�
 - Panel konfiguracyjny WWW (`html/index.html`) z podglądem statusu, postępu odświeżania i logów aplikacji.
 - Automatyczne podbijanie wersji (`bump_version.sh`) oraz budowanie paczki `.eap` w Dockerze (`build.sh`).
 
+## Prekompilowane binarki
+
+Gotowe pliki binarne dla architektury `aarch64` (w tym pakiet `.eap` do bezpośredniej instalacji w panelu kamery AXIS: *Apps → Add app*) znajdują się w katalogu [`releases/v1.0.5/`](releases/v1.0.5/):
+
+- `ACAP_Weather_1_0_5_aarch64.eap` — pakiet instalacyjny ACAP
+- `ACAP_Weather_1_0_5_LICENSE.txt` — plik licencji
+- `acap_weather` — samodzielna binarka ELF (`aarch64`)
+
 ## Wymagania do budowania
 
 - Docker z obrazem `acap-native-sdk:aarch64`

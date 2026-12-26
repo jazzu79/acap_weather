@@ -1,8 +1,8 @@
-# Build artifacts
-acap_weather
+# Build artifacts (root workspace)
+/acap_weather
 *.o
-*.eap
-*_LICENSE.txt
+/*.eap
+/*_LICENSE.txt
 
 # Local camera credentials & deployment config
 .eap-install.cfg
