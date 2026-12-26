@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACAP_Weather v1.0.5 — Konfiguracja</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.96rem;
+      word-break: break-word;
+    }
+
+    .status-box.ok { border-left: 4px solid var(--ok); }
+    .status-box.err { border-left: 4px solid var(--err); }
+    .status-box.wait { border-left: 4px solid var(--warn); }
+
+    /* Progress section */
+    .progress-panel {
+      margin-top: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .progress-stage {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .progress-pct {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .progress-pct.ok { color: var(--ok); }
+    .progress-pct.err { color: var(--err); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      transition: width 0.25s ease;
+    }
+
+    .progress-bar.loading {
+      background: repeating-linear-gradient(
+        -45deg,
+        #0284c7,
+        #0284c7 10px,
+        #38bdf8 10px,
+        #38bdf8 20px
+      );
+      background-size: 28px 28px;
+      animation: stripes 0.9s linear infinite;
+    }
+
+    .progress-bar.ok {
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+    }
+
+    .progress-bar.err {
+      background: linear-gradient(90deg, #dc2626, #ef4444);
+    }
+
+    @keyframes stripes {
+      from { background-position: 0 0; }
+      to { background-position: 28px 0; }
+    }
+
+    .progress-meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .log-box {
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .log-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .log-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.77rem;
+    }
+
+    .log-list li {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(51, 65, 85, 0.55);
+      color: #cbd5e1;
+    }
+
+    .log-list li:last-child { border-bottom: none; }
+    .log-list .log-time { color: var(--muted); margin-right: 6px; }
+    .log-list .log-ok { color: #86efac; }
+    .log-list .log-err { color: #fca5a5; }
+    .log-list .log-loading { color: #7dd3fc; }
+
+    .streams-box {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .streams-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .stream-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #cbd5e1;
+    }
+
+    /* Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .input-with-btn {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .input-with-btn input {
+      flex: 1 1 240px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* City search results */
+    .search-results {
+      display: none;
+      margin-top: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .search-results.show { display: block; }
+
+    .search-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 0;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: rgba(56, 189, 248, 0.12); }
+
+    .search-item-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .search-item-coords {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .search-msg {
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Where to find cities info box */
+    .info-box {
+      margin-top: 10px;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .info-box-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+    }
+
+    .info-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .info-box li {
+      margin-bottom: 4px;
+    }
+
+    .info-box a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .info-box a:hover {
+      text-decoration: underline;
+    }
+
+    .info-box code {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0 2px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-row label {
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .range-value {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 4px 0 2px;
+    }
+
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    .toast {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+    .toast.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+    .toast.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+
+    .preview-frame {
+      position: relative;
+      height: 180px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 45%, #172554 100%);
+      overflow: hidden;
+    }
+
+    .preview-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(148, 163, 184, 0.22);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+    }
+
+    .preview-overlay {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+      max-width: 85%;
+      transition: all 0.2s ease;
+    }
+
+    .preview-overlay.pos-top_left { top: 12px; left: 12px; }
+    .preview-overlay.pos-top_right { top: 12px; right: 12px; }
+    .preview-overlay.pos-bottom_left { bottom: 12px; left: 12px; }
+    .preview-overlay.pos-bottom_right { bottom: 12px; right: 12px; }
+    .preview-overlay.hidden { opacity: 0.2; filter: grayscale(1); }
+
+    .preview-overlay .p-title { font-weight: 700; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+    .preview-overlay .p-line { color: #cbd5e1; margin-top: 2px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
+    .preview-overlay.size-small { font-size: 0.72rem; }
+    .preview-overlay.size-medium { font-size: 0.84rem; }
+    .preview-overlay.size-large { font-size: 0.96rem; }
+
+    @media (max-width: 580px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>ACAP_Weather</h1>
+        <p>Nakładka pogodowa na wszystkie strumienie kamery AXIS (Open-Meteo)</p>
+      </div>
+      <span class="badge">v1.0.5</span>
+    </header>
+
+    <section class="card">
+      <h2>Aktualny stan pogody i postęp pobierania</h2>
+      <div id="statusBox" class="status-box wait">Ładowanie statusu z aplikacji...</div>
+
+      <div class="progress-panel">
+        <div class="progress-header">
+          <span id="progressStage" class="progress-stage">Łączenie z aplikacją ACAP_Weather...</span>
+          <span id="progressPct" class="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar loading"></div>
+        </div>
+        <div class="progress-meta-row">
+          <span id="nextRefreshText">Następne pobranie: --</span>
+          <span id="statusMeta">Ostatni odczyt: --</span>
+        </div>
+
+        <div class="log-box">
+          <div class="log-box-head">
+            <span>Dziennik postępu pobierania (na żywo z kamery)</span>
+          </div>
+          <ul id="progressLog" class="log-list">
+            <li><span class="log-time">--:--:--</span>Oczekiwanie na zdarzenia...</li>
+          </ul>
+        </div>
+
+        <div class="streams-box">
+          <div class="log-box-head">
+            <span>Strumienie z aktywną nakładką pogodową</span>
+          </div>
+          <div id="streamsList" class="streams-chips">
+            <span class="hint">Oczekiwanie na otwarcie strumienia wideo...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Konfiguracja</h2>
+      <form id="configForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="city">Miejscowość (lub współrzędne GPS: lat, lon)</label>
+            <div class="input-with-btn">
+              <input type="text" id="city" name="city" maxlength="100" required placeholder="np. Warszawa, Kraków, Zakopane lub 52.2297, 21.0122">
+              <button type="button" class="btn-secondary" id="searchCityBtn">Szukaj w bazie</button>
+              <button type="button" class="btn-success" id="fetchNowBtn">Pobierz dane</button>
+            </div>
+            <div id="searchResults" class="search-results"></div>
+
+            <div class="info-box">
+              <div class="info-box-title">Gdzie szukać dostępnych miejscowości?</div>
+              Aplikacja nie ma sztywnej listy — wyszukuje miejscowości na żywo w światowej bazie <strong>Open-Meteo / GeoNames</strong> (kilkanaście milionów miast i wsi, w tym niemal cała Polska).
+              <ul>
+                <li><strong>Wyszukiwarka powyżej:</strong> wpisz nazwę (np. <code>Dąbrowa</code>, <code>Sopot</code>) i kliknij <em>Szukaj w bazie</em>, a potem wybierz pozycję z listy — dane pobiorą się natychmiast.</li>
+                <li><strong>Ręczne wpisanie:</strong> wpisz nazwę lub współrzędne i kliknij <strong>Pobierz dane</strong> (albo naciśnij Enter).</li>
+                <li><strong>Katalog GeoNames:</strong> pełna baza nazw na <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">geonames.org</a>.</li>
+                <li><strong>Podgląd Open-Meteo:</strong> sprawdź wyniki dla wpisanej nazwy: <a id="openMeteoCheckLink" href="https://geocoding-api.open-meteo.com/v1/search?name=Warszawa&amp;count=10&amp;language=pl&amp;format=json" target="_blank" rel="noopener noreferrer">Otwórz wyniki wyszukiwania Open-Meteo</a>.</li>
+                <li><strong>Dokładny punkt z Google Maps:</strong> otwórz <a href="https://maps.google.com/" target="_blank" rel="noopener noreferrer">Google Maps</a>, kliknij prawym przyciskiem myszy na mapie i wklej współrzędne <code>lat, lon</code> (np. <code>52.2297, 21.0122</code>).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="position">Pozycja na obrazie</label>
+            <select id="position" name="position">
+              <option value="top_left">Lewy górny róg</option>
+              <option value="top_right">Prawy górny róg</option>
+              <option value="bottom_left">Lewy dolny róg</option>
+              <option value="bottom_right">Prawy dolny róg</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="fontSize">Rozmiar czcionki</label>
+            <select id="fontSize" name="fontSize">
+              <option value="small">Mała</option>
+              <option value="medium">Średnia</option>
+              <option value="large">Duża</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="updateInterval">Interwał odświeżania (sekundy)</label>
+            <input type="number" id="updateInterval" name="updateInterval" min="30" max="3600" step="10" required value="300">
+            <span class="hint">Zakres: 30 – 3600 s (domyślnie 300 s = 5 min).</span>
+          </div>
+
+          <div class="form-group">
+            <label>Widoczność nakładki</label>
+            <div class="checkbox-row">
+              <input type="checkbox" id="showOverlay" name="showOverlay" checked>
+              <label for="showOverlay">Wyświetlaj pogodę na wszystkich strumieniach kamery</label>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <div class="range-header">
+              <label for="bgTransparency">Przezroczystość tła nakładki</label>
+              <span id="bgTransparencyVal" class="range-value">25%</span>
+            </div>
+            <input type="range" id="bgTransparency" name="bgTransparency" min="0" max="100" step="5" value="25">
+            <div class="range-scale">
+              <span>0% (pełne ciemne tło)</span>
+              <span>50% (półprzezroczyste)</span>
+              <span>100% (całkowicie przezroczyste)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary" id="saveBtn">Zapisz ustawienia</button>
+          <button type="button" class="btn-success" id="refreshBtn">Pobierz dane teraz</button>
+        </div>
+
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Podgląd układu nakładki</h2>
+      <div class="preview-frame">
+        <div class="preview-label">PODGLĄD STRUMIENIA</div>
+        <div id="previewOverlay" class="preview-overlay pos-top_left size-medium">
+          <div class="p-title" id="previewTitle">Warszawa   --.-°C</div>
+          <div class="p-line" id="previewCloud">Zachmurzenie: --%</div>
+          <div class="p-line" id="previewWind">Wilgotność: --%   Wiatr: -- km/h</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const PARAM_URL = '/axis-cgi/param.cgi';
+      const API_STATUS_URL = '/local/acap_weather/api/status';
+      const API_FETCH_URL = '/local/acap_weather/api/fetch';
+      const GROUP = 'acap_weather';
+
+      let paramPrefix = 'root.acap_weather';
+      let paramKeys = {
+        city: 'City',
+        updateinterval: 'UpdateInterval',
+        position: 'Position',
+        fontsize: 'FontSize',
+        showoverlay: 'ShowOverlay',
+        bgtransparency: 'BgTransparency'
+      };
+
+      let countdownSecondsLeft = null;
+      let lastStatusData = null;
+      let fastPollTimer = null;
+      let fastPollTicks = 0;
+
+      const elCity = document.getElementById('city');
+      const elPosition = document.getElementById('position');
+      const elFontSize = document.getElementById('fontSize');
+      const elInterval = document.getElementById('updateInterval');
+      const elShowOverlay = document.getElementById('showOverlay');
+      const elBgTransparency = document.getElementById('bgTransparency');
+      const elBgTransparencyVal = document.getElementById('bgTransparencyVal');
+      const elStatusBox = document.getElementById('statusBox');
+      const elStatusMeta = document.getElementById('statusMeta');
+      const elProgressStage = document.getElementById('progressStage');
+      const elProgressPct = document.getElementById('progressPct');
+      const elProgressBar = document.getElementById('progressBar');
+      const elNextRefresh = document.getElementById('nextRefreshText');
+      const elProgressLog = document.getElementById('progressLog');
+      const elStreamsList = document.getElementById('streamsList');
+      const elSearchBtn = document.getElementById('searchCityBtn');
+      const elFetchNowBtn = document.getElementById('fetchNowBtn');
+      const elSearchResults = document.getElementById('searchResults');
+      const elOpenMeteoLink = document.getElementById('openMeteoCheckLink');
+      const elToast = document.getElementById('toast');
+      const elSaveBtn = document.getElementById('saveBtn');
+      const elRefreshBtn = document.getElementById('refreshBtn');
+      const elPreview = document.getElementById('previewOverlay');
+      const elPreviewTitle = document.getElementById('previewTitle');
+      const elPreviewCloud = document.getElementById('previewCloud');
+      const elPreviewWind = document.getElementById('previewWind');
+
+      function showToast(msg, ok) {
+        elToast.textContent = msg;
+        elToast.className = 'toast show ' + (ok ? 'ok' : 'err');
+      }
+
+      function updateOpenMeteoLink() {
+        const raw = elCity.value.trim().replace(/\s*\([^)]*\)\s*$/, '') || 'Warszawa';
+        elOpenMeteoLink.href = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
+          encodeURIComponent(raw) + '&count=10&language=pl&format=json';
+      }
+
+      function renderCountdown() {
+        if (countdownSecondsLeft === null) {
+          elNextRefresh.textContent = 'Następne pobranie: w trakcie...';
+          return;
+        }
+        if (countdownSecondsLeft <= 0) {
+          elNextRefresh.textContent = 'Następne pobranie: za chwilę...';
+          return;
+        }
+        const mins = Math.floor(countdownSecondsLeft / 60);
+        const secs = countdownSecondsLeft % 60;
+        if (mins > 0) {
+          elNextRefresh.textContent = 'Następne automatyczne pobranie za: ' + mins + ' min ' + secs + ' s';
+        } else {
+          elNextRefresh.textContent = 'Następne automatyczne pobranie za: ' + secs + ' s';
+        }
+      }
+
+      function updatePreview() {
+        elPreview.className = 'preview-overlay pos-' + elPosition.value + ' size-' + elFontSize.value +
+          (elShowOverlay.checked ? '' : ' hidden');
+
+        const transp = Math.max(0, Math.min(100, parseInt(elBgTransparency.value, 10) || 0));
+        elBgTransparencyVal.textContent = transp + '%';
+        const alpha = (100 - transp) / 100;
+        elPreview.style.backgroundColor = 'rgba(15, 23, 42, ' + alpha.toFixed(2) + ')';
+        elPreview.style.borderColor = 'rgba(255, 255, 255, ' + (0.24 * alpha).toFixed(2) + ')';
+
+        if (lastStatusData && lastStatusData.valid) {
+          const name = lastStatusData.resolved_city || lastStatusData.city || 'Warszawa';
+          const temp = Number(lastStatusData.temperature_c).toFixed(1);
+          const wdir = lastStatusData.wind_dir ? (' (' + lastStatusData.wind_dir + ')') : '';
+          elPreviewTitle.textContent = name + '   ' + temp + '°C';
+          elPreviewCloud.textContent = 'Zachmurzenie: ' + lastStatusData.cloud_cover_pct + '% (' + lastStatusData.description + ')';
+          elPreviewWind.textContent = 'Wilgotność: ' + lastStatusData.humidity_pct + '%   Wiatr: ' +
+            Number(lastStatusData.wind_speed_kmh).toFixed(1) + ' km/h' + wdir;
+        } else {
+          const city = elCity.value.trim().replace(/\s*\([^)]*\)\s*$/, '') || 'Warszawa';
+          elPreviewTitle.textContent = city + '   --.-°C';
+          elPreviewCloud.textContent = 'Zachmurzenie: --%';
+          elPreviewWind.textContent = 'Wilgotność: --%   Wiatr: -- km/h';
+        }
+      }
+
+      function renderApiStatus(data) {
+        lastStatusData = data;
+        const statusText = (data.status_text || '').trim() || 'Brak danych.';
+        elStatusBox.textContent = statusText;
+        if (data.progress_state === 'error' || statusText.startsWith('Błąd:')) {
+          elStatusBox.className = 'status-box err';
+        } else if (data.valid) {
+          elStatusBox.className = 'status-box ok';
+        } else {
+          elStatusBox.className = 'status-box wait';
+        }
+
+        const pct = Math.max(0, Math.min(100, Number(data.progress_pct) || 0));
+        elProgressStage.textContent = data.progress_msg || 'Gotowe';
+        elProgressBar.style.width = pct + '%';
+
+        if (data.progress_state === 'ok') {
+          elProgressBar.className = 'progress-bar ok';
+          elProgressPct.className = 'progress-pct ok';
+          elProgressPct.textContent = '100% — Gotowe';
+        } else if (data.progress_state === 'error') {
+          elProgressBar.className = 'progress-bar err';
+          elProgressPct.className = 'progress-pct err';
+          elProgressPct.textContent = 'Błąd';
+        } else {
+          elProgressBar.className = 'progress-bar loading';
+          elProgressPct.className = 'progress-pct';
+          elProgressPct.textContent = pct + '%';
+        }
+
+        if (data.next_refresh_epoch && data.server_epoch) {
+          countdownSecondsLeft = Math.max(0, data.next_refresh_epoch - data.server_epoch);
+        } else {
+          countdownSecondsLeft = null;
+        }
+        renderCountdown();
+
+        elStatusMeta.textContent = 'Ostatni odczyt: ' + new Date().toLocaleTimeString('pl-PL');
+
+        if (Array.isArray(data.logs) && data.logs.length > 0) {
+          elProgressLog.innerHTML = '';
+          for (const item of data.logs) {
+            const li = document.createElement('li');
+            const spanTime = document.createElement('span');
+            spanTime.className = 'log-time';
+            spanTime.textContent = item.time || '--:--:--';
+            const spanMsg = document.createElement('span');
+            spanMsg.className = 'log-' + (item.level || 'loading');
+            spanMsg.textContent = item.msg || '';
+            li.appendChild(spanTime);
+            li.appendChild(spanMsg);
+            elProgressLog.appendChild(li);
+          }
+        }
+
+        if (Array.isArray(data.streams) && data.streams.length > 0) {
+          elStreamsList.innerHTML = '';
+          const sorted = [...data.streams].sort((a, b) => (a.camera - b.camera) || (b.width - a.width));
+          for (const st of sorted) {
+            const chip = document.createElement('span');
+            chip.className = 'stream-chip';
+            const rot = st.rotation ? (' ' + st.rotation + '°') : '';
+            chip.textContent = 'Kam ' + st.camera + ' • ' + st.width + '×' + st.height + rot +
+              ' (' + st.type + ', nakł. ' + st.ovl_w + '×' + st.ovl_h + ')';
+            elStreamsList.appendChild(chip);
+          }
+        } else {
+          elStreamsList.innerHTML = '<span class="hint">Brak aktywnych strumieni wideo (otwórz podgląd lub RTSP).</span>';
+        }
+
+        updatePreview();
+      }
+
+      async function pollApiStatus() {
+        try {
+          const resp = await fetch(API_STATUS_URL + '?_=' + Date.now(), {
+            credentials: 'same-origin',
+            cache: 'no-store'
+          });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          renderApiStatus(data);
+        } catch (err) {
+          elStatusBox.textContent = 'Brak połączenia z lokalnym API aplikacji (' + err.message + ').';
+          elStatusBox.className = 'status-box err';
+        }
+      }
+
+      function startFastPolling() {
+        if (fastPollTimer) clearInterval(fastPollTimer);
+        fastPollTicks = 20;
+        fastPollTimer = setInterval(async () => {
+          await pollApiStatus();
+          fastPollTicks--;
+          if (fastPollTicks <= 0 || (lastStatusData && lastStatusData.progress_state !== 'loading' && fastPollTicks < 16)) {
+            clearInterval(fastPollTimer);
+            fastPollTimer = null;
+          }
+        }, 300);
+      }
+
+      function parseParamResponse(text) {
+        const values = {};
+        const lines = text.split(/\r?\n/);
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith('#')) continue;
+          const eq = line.indexOf('=');
+          if (eq <= 0) continue;
+          const fullKey = line.slice(0, eq).trim();
+          const val = line.slice(eq + 1).trim();
+          const lastDot = fullKey.lastIndexOf('.');
+          if (lastDot > 0) {
+            paramPrefix = fullKey.slice(0, lastDot);
+            const leaf = fullKey.slice(lastDot + 1);
+            const lower = leaf.toLowerCase();
+            paramKeys[lower] = leaf;
+            values[lower] = val;
+          }
+        }
+        return values;
+      }
+
+      async function loadConfigParams() {
+        try {
+          const resp = await fetch(PARAM_URL + '?action=list&group=' + encodeURIComponent(GROUP) + '&_=' + Date.now(), {
+            credentials: 'same-origin',
+            cache: 'no-store'
+          });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const text = await resp.text();
+          if (text.trim().startsWith('# Error')) throw new Error(text.trim());
+          const vals = parseParamResponse(text);
+          if (vals.city !== undefined) elCity.value = vals.city;
+          if (vals.updateinterval !== undefined) elInterval.value = vals.updateinterval;
+          if (vals.position !== undefined) elPosition.value = vals.position;
+          if (vals.fontsize !== undefined) elFontSize.value = vals.fontsize;
+          if (vals.showoverlay !== undefined) elShowOverlay.checked = (vals.showoverlay === 'yes' || vals.showoverlay === 'true');
+          if (vals.bgtransparency !== undefined) {
+            const t = Math.max(0, Math.min(100, parseInt(vals.bgtransparency, 10) || 0));
+            elBgTransparency.value = String(t);
+            elBgTransparencyVal.textContent = t + '%';
+          }
+          updateOpenMeteoLink();
+          updatePreview();
+        } catch (err) {
+          showToast('Nie udało się odczytać parametrów konfiguracyjnych: ' + err.message, false);
+        }
+      }
+
+      async function saveConfigParams(pairs) {
+        const body = new URLSearchParams();
+        body.set('action', 'update');
+        for (const [lowerKey, value] of Object.entries(pairs)) {
+          const realKey = paramKeys[lowerKey] || lowerKey;
+          body.set(paramPrefix + '.' + realKey, String(value));
+        }
+
+        const resp = await fetch(PARAM_URL, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+          body: body.toString()
+        });
+        const text = (await resp.text()).trim();
+        if (!resp.ok || !text.startsWith('OK')) {
+          throw new Error(text || ('HTTP ' + resp.status));
+        }
+      }
+
+      async function triggerImmediateFetch(cityVal) {
+        const resp = await fetch(API_FETCH_URL, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+          body: JSON.stringify({ city: cityVal })
+        });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        startFastPolling();
+      }
+
+      function setButtonsDisabled(disabled) {
+        elSaveBtn.disabled = disabled;
+        elFetchNowBtn.disabled = disabled;
+        elRefreshBtn.disabled = disabled;
+      }
+
+      async function saveAllAndFetch(showSaveMsg) {
+        const city = elCity.value.trim();
+        if (!city) {
+          showToast('Wpisz nazwę miejscowości.', false);
+          elCity.focus();
+          return;
+        }
+        let interval = parseInt(elInterval.value, 10);
+        if (isNaN(interval) || interval < 30) interval = 30;
+        if (interval > 3600) interval = 3600;
+        elInterval.value = String(interval);
+
+        setButtonsDisabled(true);
+        elSearchResults.className = 'search-results';
+        try {
+          /* 1. Natychmiast zleć pobranie przez szybkie API (działa w <1 ms) */
+          await triggerImmediateFetch(city);
+
+          /* 2. Zapisz trwale parametry w kamerze */
+          await saveConfigParams({
+            city: city,
+            updateinterval: interval,
+            position: elPosition.value,
+            fontsize: elFontSize.value,
+            showoverlay: elShowOverlay.checked ? 'yes' : 'no',
+            bgtransparency: elBgTransparency.value
+          });
+
+          showToast(showSaveMsg
+            ? 'Zapisano ustawienia i uruchomiono pobieranie danych dla: ' + city
+            : 'Pobieranie danych pogodowych dla: ' + city + '...', true);
+          updatePreview();
+        } catch (err) {
+          showToast('Błąd: ' + err.message, false);
+        } finally {
+          setButtonsDisabled(false);
+        }
+      }
+
+      async function searchCitiesInOpenMeteo() {
+        const query = elCity.value.trim().replace(/\s*\([^)]*\)\s*$/, '');
+        if (query.length < 2) {
+          elSearchResults.innerHTML = '<div class="search-msg">Wpisz co najmniej 2 znaki nazwy miejscowości.</div>';
+          elSearchResults.className = 'search-results show';
+          return;
+        }
+
+        elSearchBtn.disabled = true;
+        elSearchResults.innerHTML = '<div class="search-msg">Szukanie miejscowości "' + query.replace(/</g, '&lt;') + '" w bazie Open-Meteo...</div>';
+        elSearchResults.className = 'search-results show';
+
+        try {
+          const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
+            encodeURIComponent(query) + '&count=8&language=pl&format=json';
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          const results = Array.isArray(data.results) ? data.results : [];
+
+          elSearchResults.innerHTML = '';
+          if (results.length === 0) {
+            elSearchResults.innerHTML = '<div class="search-msg">Brak wyników w bazie Open-Meteo dla podanej nazwy. Spróbuj krótszej nazwy lub współrzędnych lat, lon z Google Maps.</div>';
+            return;
+          }
+
+          for (const item of results) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'search-item';
+
+            const left = document.createElement('div');
+            const title = document.createElement('div');
+            title.textContent = item.name + (item.country_code ? ', ' + item.country_code : '');
+            const sub = document.createElement('div');
+            sub.className = 'search-item-sub';
+            const metaParts = [];
+            if (item.admin1) metaParts.push(item.admin1);
+            if (item.admin2) metaParts.push(item.admin2);
+            if (item.country) metaParts.push(item.country);
+            if (item.population) metaParts.push('ludność: ' + item.population.toLocaleString('pl-PL'));
+            sub.textContent = metaParts.join(' • ');
+            left.appendChild(title);
+            left.appendChild(sub);
+
+            const coords = document.createElement('span');
+            coords.className = 'search-item-coords';
+            const latStr = Number(item.latitude).toFixed(3);
+            const lonStr = Number(item.longitude).toFixed(3);
+            coords.textContent = latStr + ', ' + lonStr;
+
+            btn.appendChild(left);
+            btn.appendChild(coords);
+
+            btn.addEventListener('click', () => {
+              const label = item.name + (item.country_code ? ', ' + item.country_code : '');
+              elCity.value = label + ' (' + latStr + ', ' + lonStr + ')';
+              updateOpenMeteoLink();
+              saveAllAndFetch(false);
+            });
+
+            elSearchResults.appendChild(btn);
+          }
+        } catch (err) {
+          elSearchResults.innerHTML =
+            '<div class="search-msg">Nie udało się połączyć z wyszukiwarką Open-Meteo z poziomu przeglądarki (' +
+            err.message.replace(/</g, '&lt;') +
+            '). Wpisz miejscowość ręcznie i kliknij „Pobierz dane”.</div>';
+        } finally {
+          elSearchBtn.disabled = false;
+        }
+      }
+
+      document.getElementById('configForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        saveAllAndFetch(true);
+      });
+
+      elFetchNowBtn.addEventListener('click', () => saveAllAndFetch(false));
+      elRefreshBtn.addEventListener('click', () => saveAllAndFetch(false));
+      elSearchBtn.addEventListener('click', searchCitiesInOpenMeteo);
+
+      elCity.addEventListener('input', updateOpenMeteoLink);
+      elBgTransparency.addEventListener('input', updatePreview);
+      [elPosition, elFontSize, elShowOverlay, elBgTransparency].forEach(el => {
+        el.addEventListener('change', updatePreview);
+      });
+
+      loadConfigParams();
+      pollApiStatus();
+      setInterval(pollApiStatus, 3000);
+      setInterval(() => {
+        if (countdownSecondsLeft !== null && countdownSecondsLeft > 0) {
+          countdownSecondsLeft--;
+          renderCountdown();
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

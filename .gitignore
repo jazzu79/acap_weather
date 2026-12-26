@@ -1,0 +1,17 @@
+# Build artifacts
+acap_weather
+*.o
+*.eap
+*_LICENSE.txt
+
+# Local camera credentials & deployment config
+.eap-install.cfg
+
+# Camera logs
+*-var_log_messages*
+*.log
+
+# Editor / OS files
+.DS_Store
+*.swp
+*~

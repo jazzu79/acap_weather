@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "2.3.0",
+  "resources": {
+    "overlay": {
+      "enabled": true,
+      "required": true
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "acap_weather",
+      "friendlyName": "ACAP_Weather",
+      "vendor": "jazzu.pl",
+      "vendorId": "0123456789",
+      "version": "1.0.5",
+      "runMode": "respawn",
+      "compatibleOsVersions": [
+        {
+          "min": "11.0.0",
+          "max": "12.99.99"
+        }
+      ]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "httpConfig": [
+        {
+          "type": "directory",
+          "access": "admin"
+        }
+      ],
+      "reverseProxy": [
+        {
+          "apiPath": "api",
+          "target": "http://127.0.0.1:18765",
+          "access": "admin"
+        }
+      ],
+      "paramConfig": [
+        {
+          "name": "City",
+          "default": "Warszawa",
+          "type": "string:maxlen=100"
+        },
+        {
+          "name": "UpdateInterval",
+          "default": "300",
+          "type": "int:min=30;max=3600"
+        },
+        {
+          "name": "Position",
+          "default": "top_left",
+          "type": "enum:top_left|Lewy górny,top_right|Prawy górny,bottom_left|Lewy dolny,bottom_right|Prawy dolny"
+        },
+        {
+          "name": "FontSize",
+          "default": "medium",
+          "type": "enum:small|Mała,medium|Średnia,large|Duża"
+        },
+        {
+          "name": "ShowOverlay",
+          "default": "yes",
+          "type": "bool:no,yes"
+        },
+        {
+          "name": "BgTransparency",
+          "default": "25",
+          "type": "int:min=0;max=100"
+        }
+      ]
+    }
+  }
+}
