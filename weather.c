@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <syslog.h>
 #include <time.h>
 
@@ -19,6 +20,31 @@ typedef struct {
     size_t len;
     size_t cap;
 } HttpBuffer;
+
+AppLanguage weather_parse_language(const char *val) {
+    if (!val || !val[0]) return LANG_PL;
+    if (strcasecmp(val, "en") == 0 || strcasecmp(val, "english") == 0) return LANG_EN;
+    if (strcasecmp(val, "de") == 0 || strcasecmp(val, "deutsch") == 0 || strcasecmp(val, "german") == 0) return LANG_DE;
+    return LANG_PL;
+}
+
+const char *weather_language_code(AppLanguage lang) {
+    switch (lang) {
+        case LANG_EN: return "en";
+        case LANG_DE: return "de";
+        case LANG_PL:
+        default:      return "pl";
+    }
+}
+
+static const char *tr_str(AppLanguage lang, const char *pl, const char *en, const char *de) {
+    switch (lang) {
+        case LANG_EN: return en;
+        case LANG_DE: return de;
+        case LANG_PL:
+        default:      return pl;
+    }
+}
 
 static void report_progress(WeatherProgressCb cb, void *ud, int percent, const char *msg) {
     if (cb && msg) {
@@ -56,10 +82,18 @@ static size_t http_write_cb(void *contents, size_t size, size_t nmemb, void *use
     return realsize;
 }
 
-static bool http_get_json(const char *url, json_t **out_root, char *err_buf, size_t err_len) {
+static bool http_get_json(const char *url,
+                          AppLanguage lang,
+                          json_t **out_root,
+                          char *err_buf,
+                          size_t err_len) {
     CURL *curl = curl_easy_init();
     if (!curl) {
-        snprintf(err_buf, err_len, "Błąd inicjalizacji libcurl");
+        snprintf(err_buf, err_len, "%s",
+                 tr_str(lang,
+                        "Błąd inicjalizacji libcurl",
+                        "libcurl initialization error",
+                        "Fehler bei der libcurl-Initialisierung"));
         return false;
     }
 
@@ -84,20 +118,46 @@ static bool http_get_json(const char *url, json_t **out_root, char *err_buf, siz
     curl_easy_cleanup(curl);
 
     if (res != CURLE_OK) {
-        snprintf(err_buf, err_len, "Błąd sieci: %s",
-                 curl_err[0] ? curl_err : curl_easy_strerror(res));
+        const char *detail = curl_err[0] ? curl_err : curl_easy_strerror(res);
+        switch (lang) {
+            case LANG_EN:
+                snprintf(err_buf, err_len, "Network error: %s", detail);
+                break;
+            case LANG_DE:
+                snprintf(err_buf, err_len, "Netzwerkfehler: %s", detail);
+                break;
+            case LANG_PL:
+            default:
+                snprintf(err_buf, err_len, "Błąd sieci: %s", detail);
+                break;
+        }
         free(buf.data);
         return false;
     }
 
     if (http_code < 200 || http_code >= 300) {
-        snprintf(err_buf, err_len, "Błąd serwera pogodowego (HTTP %ld)", http_code);
+        switch (lang) {
+            case LANG_EN:
+                snprintf(err_buf, err_len, "Weather server error (HTTP %ld)", http_code);
+                break;
+            case LANG_DE:
+                snprintf(err_buf, err_len, "Wetterserver-Fehler (HTTP %ld)", http_code);
+                break;
+            case LANG_PL:
+            default:
+                snprintf(err_buf, err_len, "Błąd serwera pogodowego (HTTP %ld)", http_code);
+                break;
+        }
         free(buf.data);
         return false;
     }
 
     if (!buf.data || buf.len == 0) {
-        snprintf(err_buf, err_len, "Pusta odpowiedź serwera pogodowego");
+        snprintf(err_buf, err_len, "%s",
+                 tr_str(lang,
+                        "Pusta odpowiedź serwera pogodowego",
+                        "Empty response from weather server",
+                        "Leere Antwort vom Wetterserver"));
         free(buf.data);
         return false;
     }
@@ -107,7 +167,18 @@ static bool http_get_json(const char *url, json_t **out_root, char *err_buf, siz
     free(buf.data);
 
     if (!root) {
-        snprintf(err_buf, err_len, "Błąd parsowania JSON: %s", jerr.text);
+        switch (lang) {
+            case LANG_EN:
+                snprintf(err_buf, err_len, "JSON parsing error: %s", jerr.text);
+                break;
+            case LANG_DE:
+                snprintf(err_buf, err_len, "JSON-Analysefehler: %s", jerr.text);
+                break;
+            case LANG_PL:
+            default:
+                snprintf(err_buf, err_len, "Błąd parsowania JSON: %s", jerr.text);
+                break;
+        }
         return false;
     }
 
@@ -209,6 +280,7 @@ static bool try_parse_named_coords(const char *query,
 }
 
 static bool geocode_city(const char *city_trimmed,
+                         AppLanguage lang,
                          GeocodeCache *cache,
                          double *lat_out,
                          double *lon_out,
@@ -220,13 +292,30 @@ static bool geocode_city(const char *city_trimmed,
                          void *progress_ud) {
     char stage[220];
 
-    if (cache && cache->has_cache && strcmp(cache->cached_query, city_trimmed) == 0) {
+    if (cache && cache->has_cache &&
+        cache->cached_lang == lang &&
+        strcmp(cache->cached_query, city_trimmed) == 0) {
         *lat_out = cache->latitude;
         *lon_out = cache->longitude;
         snprintf(resolved_out, resolved_len, "%s", cache->resolved_name);
-        snprintf(stage, sizeof(stage),
-                 "Etap 1/4: Lokalizacja z pamięci (%s: %.3f, %.3f)",
-                 resolved_out, *lat_out, *lon_out);
+        switch (lang) {
+            case LANG_EN:
+                snprintf(stage, sizeof(stage),
+                         "Step 1/4: Cached location (%s: %.3f, %.3f)",
+                         resolved_out, *lat_out, *lon_out);
+                break;
+            case LANG_DE:
+                snprintf(stage, sizeof(stage),
+                         "Schritt 1/4: Gespeicherter Ort (%s: %.3f, %.3f)",
+                         resolved_out, *lat_out, *lon_out);
+                break;
+            case LANG_PL:
+            default:
+                snprintf(stage, sizeof(stage),
+                         "Etap 1/4: Lokalizacja z pamięci (%s: %.3f, %.3f)",
+                         resolved_out, *lat_out, *lon_out);
+                break;
+        }
         report_progress(progress_cb, progress_ud, 30, stage);
         return true;
     }
@@ -241,14 +330,30 @@ static bool geocode_city(const char *city_trimmed,
         snprintf(resolved_out, resolved_len, "%.120s", named);
         if (cache) {
             cache->has_cache = true;
+            cache->cached_lang = lang;
             snprintf(cache->cached_query, sizeof(cache->cached_query), "%s", city_trimmed);
             snprintf(cache->resolved_name, sizeof(cache->resolved_name), "%s", resolved_out);
             cache->latitude = direct_lat;
             cache->longitude = direct_lon;
         }
-        snprintf(stage, sizeof(stage),
-                 "Etap 1/4: Wybrano lokalizację %s (%.3f, %.3f)",
-                 resolved_out, direct_lat, direct_lon);
+        switch (lang) {
+            case LANG_EN:
+                snprintf(stage, sizeof(stage),
+                         "Step 1/4: Selected location %s (%.3f, %.3f)",
+                         resolved_out, direct_lat, direct_lon);
+                break;
+            case LANG_DE:
+                snprintf(stage, sizeof(stage),
+                         "Schritt 1/4: Ausgewählter Ort %s (%.3f, %.3f)",
+                         resolved_out, direct_lat, direct_lon);
+                break;
+            case LANG_PL:
+            default:
+                snprintf(stage, sizeof(stage),
+                         "Etap 1/4: Wybrano lokalizację %s (%.3f, %.3f)",
+                         resolved_out, direct_lat, direct_lon);
+                break;
+        }
         report_progress(progress_cb, progress_ud, 35, stage);
         return true;
     }
@@ -259,47 +364,93 @@ static bool geocode_city(const char *city_trimmed,
         snprintf(resolved_out, resolved_len, "%.3f, %.3f", direct_lat, direct_lon);
         if (cache) {
             cache->has_cache = true;
+            cache->cached_lang = lang;
             snprintf(cache->cached_query, sizeof(cache->cached_query), "%s", city_trimmed);
             snprintf(cache->resolved_name, sizeof(cache->resolved_name), "%s", resolved_out);
             cache->latitude = direct_lat;
             cache->longitude = direct_lon;
         }
-        snprintf(stage, sizeof(stage),
-                 "Etap 1/4: Współrzędne GPS (%.3f, %.3f)", direct_lat, direct_lon);
+        switch (lang) {
+            case LANG_EN:
+                snprintf(stage, sizeof(stage),
+                         "Step 1/4: GPS coordinates (%.3f, %.3f)", direct_lat, direct_lon);
+                break;
+            case LANG_DE:
+                snprintf(stage, sizeof(stage),
+                         "Schritt 1/4: GPS-Koordinaten (%.3f, %.3f)", direct_lat, direct_lon);
+                break;
+            case LANG_PL:
+            default:
+                snprintf(stage, sizeof(stage),
+                         "Etap 1/4: Współrzędne GPS (%.3f, %.3f)", direct_lat, direct_lon);
+                break;
+        }
         report_progress(progress_cb, progress_ud, 35, stage);
         return true;
     }
 
-    snprintf(stage, sizeof(stage),
-             "Etap 1/4: Wyszukiwanie miejscowości '%s' w bazie Open-Meteo...", city_trimmed);
+    switch (lang) {
+        case LANG_EN:
+            snprintf(stage, sizeof(stage),
+                     "Step 1/4: Searching for '%s' in Open-Meteo...", city_trimmed);
+            break;
+        case LANG_DE:
+            snprintf(stage, sizeof(stage),
+                     "Schritt 1/4: Suche nach '%s' in Open-Meteo...", city_trimmed);
+            break;
+        case LANG_PL:
+        default:
+            snprintf(stage, sizeof(stage),
+                     "Etap 1/4: Wyszukiwanie miejscowości '%s' w bazie Open-Meteo...", city_trimmed);
+            break;
+    }
     report_progress(progress_cb, progress_ud, 20, stage);
 
     CURL *curl = curl_easy_init();
     if (!curl) {
-        snprintf(err_buf, err_len, "Błąd inicjalizacji kodowania URL");
+        snprintf(err_buf, err_len, "%s",
+                 tr_str(lang,
+                        "Błąd inicjalizacji kodowania URL",
+                        "URL encoder initialization error",
+                        "Fehler bei der URL-Kodierung"));
         return false;
     }
     char *escaped = curl_easy_escape(curl, city_trimmed, 0);
     curl_easy_cleanup(curl);
     if (!escaped) {
-        snprintf(err_buf, err_len, "Błąd kodowania nazwy miejscowości");
+        snprintf(err_buf, err_len, "%s",
+                 tr_str(lang,
+                        "Błąd kodowania nazwy miejscowości",
+                        "Failed to encode location name",
+                        "Fehler beim Kodieren des Ortsnamens"));
         return false;
     }
 
     char url[512];
     snprintf(url, sizeof(url),
-             "https://geocoding-api.open-meteo.com/v1/search?name=%s&count=1&language=pl&format=json",
-             escaped);
+             "https://geocoding-api.open-meteo.com/v1/search?name=%s&count=1&language=%s&format=json",
+             escaped, weather_language_code(lang));
     curl_free(escaped);
 
     json_t *root = NULL;
-    if (!http_get_json(url, &root, err_buf, err_len)) {
+    if (!http_get_json(url, lang, &root, err_buf, err_len)) {
         return false;
     }
 
     json_t *results = json_object_get(root, "results");
     if (!json_is_array(results) || json_array_size(results) == 0) {
-        snprintf(err_buf, err_len, "Nie znaleziono miejscowości: %s", city_trimmed);
+        switch (lang) {
+            case LANG_EN:
+                snprintf(err_buf, err_len, "Location not found: %s", city_trimmed);
+                break;
+            case LANG_DE:
+                snprintf(err_buf, err_len, "Ort nicht gefunden: %s", city_trimmed);
+                break;
+            case LANG_PL:
+            default:
+                snprintf(err_buf, err_len, "Nie znaleziono miejscowości: %s", city_trimmed);
+                break;
+        }
         json_decref(root);
         return false;
     }
@@ -311,7 +462,18 @@ static bool geocode_city(const char *city_trimmed,
     json_t *j_cc = json_object_get(first, "country_code");
 
     if (!json_is_number(j_lat) || !json_is_number(j_lon)) {
-        snprintf(err_buf, err_len, "Nieprawidłowe współrzędne dla: %s", city_trimmed);
+        switch (lang) {
+            case LANG_EN:
+                snprintf(err_buf, err_len, "Invalid coordinates for: %s", city_trimmed);
+                break;
+            case LANG_DE:
+                snprintf(err_buf, err_len, "Ungültige Koordinaten für: %s", city_trimmed);
+                break;
+            case LANG_PL:
+            default:
+                snprintf(err_buf, err_len, "Nieprawidłowe współrzędne dla: %s", city_trimmed);
+                break;
+        }
         json_decref(root);
         return false;
     }
@@ -332,6 +494,7 @@ static bool geocode_city(const char *city_trimmed,
 
     if (cache) {
         cache->has_cache = true;
+        cache->cached_lang = lang;
         snprintf(cache->cached_query, sizeof(cache->cached_query), "%s", city_trimmed);
         snprintf(cache->resolved_name, sizeof(cache->resolved_name), "%s", resolved_out);
         cache->latitude = lat;
@@ -352,6 +515,7 @@ static bool get_json_number_field(json_t *obj, const char *key, double *out_val)
 }
 
 bool weather_fetch_for_city(const char *city_query,
+                            AppLanguage lang,
                             GeocodeCache *cache,
                             WeatherData *out,
                             char *err_buf,
@@ -366,22 +530,41 @@ bool weather_fetch_for_city(const char *city_query,
     char trimmed[128];
     trim_string(city_query, trimmed, sizeof(trimmed));
     if (trimmed[0] == '\0') {
-        snprintf(err_buf, err_len, "Nie wpisano miejscowości w konfiguracji");
+        snprintf(err_buf, err_len, "%s",
+                 tr_str(lang,
+                        "Nie wpisano miejscowości w konfiguracji",
+                        "No location specified in configuration",
+                        "Kein Ort in der Konfiguration angegeben"));
         return false;
     }
 
     double lat = 0.0;
     double lon = 0.0;
     char resolved[128] = {0};
-    if (!geocode_city(trimmed, cache, &lat, &lon, resolved, sizeof(resolved),
+    if (!geocode_city(trimmed, lang, cache, &lat, &lon, resolved, sizeof(resolved),
                       err_buf, err_len, progress_cb, progress_user_data)) {
         return false;
     }
 
     char stage[220];
-    snprintf(stage, sizeof(stage),
-             "Etap 2/4: Pobieranie pogody dla %s (%.3f, %.3f)...",
-             resolved, lat, lon);
+    switch (lang) {
+        case LANG_EN:
+            snprintf(stage, sizeof(stage),
+                     "Step 2/4: Fetching weather for %s (%.3f, %.3f)...",
+                     resolved, lat, lon);
+            break;
+        case LANG_DE:
+            snprintf(stage, sizeof(stage),
+                     "Schritt 2/4: Wetterdaten für %s (%.3f, %.3f) werden abgerufen...",
+                     resolved, lat, lon);
+            break;
+        case LANG_PL:
+        default:
+            snprintf(stage, sizeof(stage),
+                     "Etap 2/4: Pobieranie pogody dla %s (%.3f, %.3f)...",
+                     resolved, lat, lon);
+            break;
+    }
     report_progress(progress_cb, progress_user_data, 55, stage);
 
     char url[512];
@@ -393,16 +576,23 @@ bool weather_fetch_for_city(const char *city_query,
              lat, lon);
 
     json_t *root = NULL;
-    if (!http_get_json(url, &root, err_buf, err_len)) {
+    if (!http_get_json(url, lang, &root, err_buf, err_len)) {
         return false;
     }
 
     report_progress(progress_cb, progress_user_data, 80,
-                    "Etap 3/4: Przetwarzanie danych i aktualizacja nakładki...");
+                    tr_str(lang,
+                           "Etap 3/4: Przetwarzanie danych i aktualizacja nakładki...",
+                           "Step 3/4: Processing data and updating overlay...",
+                           "Schritt 3/4: Daten werden verarbeitet und Overlay aktualisiert..."));
 
     json_t *current = json_object_get(root, "current");
     if (!json_is_object(current)) {
-        snprintf(err_buf, err_len, "Brak sekcji 'current' w danych pogodowych");
+        snprintf(err_buf, err_len, "%s",
+                 tr_str(lang,
+                        "Brak sekcji 'current' w danych pogodowych",
+                        "Missing 'current' section in weather data",
+                        "Abschnitt 'current' in den Wetterdaten fehlt"));
         json_decref(root);
         return false;
     }
@@ -418,7 +608,11 @@ bool weather_fetch_for_city(const char *city_query,
         !get_json_number_field(current, "relative_humidity_2m", &hum) ||
         !get_json_number_field(current, "cloud_cover", &cloud) ||
         !get_json_number_field(current, "wind_speed_10m", &wind_spd)) {
-        snprintf(err_buf, err_len, "Niekompletne dane z Open-Meteo");
+        snprintf(err_buf, err_len, "%s",
+                 tr_str(lang,
+                        "Niekompletne dane z Open-Meteo",
+                        "Incomplete data from Open-Meteo",
+                        "Unvollständige Daten von Open-Meteo"));
         json_decref(root);
         return false;
     }
@@ -460,70 +654,75 @@ bool weather_fetch_for_city(const char *city_query,
     return true;
 }
 
-const char *weather_code_description_pl(int weather_code, int cloud_cover_pct) {
+const char *weather_code_description(int weather_code, int cloud_cover_pct, AppLanguage lang) {
     switch (weather_code) {
         case 0:
-            return "Bezchmurnie";
+            return tr_str(lang, "Bezchmurnie", "Clear sky", "Klar");
         case 1:
-            return "Małe zachmurzenie";
+            return tr_str(lang, "Małe zachmurzenie", "Mainly clear", "Überwiegend klar");
         case 2:
-            return "Częściowe zachmurzenie";
+            return tr_str(lang, "Częściowe zachmurzenie", "Partly cloudy", "Teilweise bewölkt");
         case 3:
-            return "Pochmurno";
+            return tr_str(lang, "Pochmurno", "Overcast", "Bedeckt");
         case 45:
         case 48:
-            return "Mgła";
+            return tr_str(lang, "Mgła", "Fog", "Nebel");
         case 51:
         case 53:
         case 55:
-            return "Mżawka";
+            return tr_str(lang, "Mżawka", "Drizzle", "Nieselregen");
         case 56:
         case 57:
-            return "Marznąca mżawka";
+            return tr_str(lang, "Marznąca mżawka", "Freezing drizzle", "Gefrierender Nieselregen");
         case 61:
-            return "Słaby deszcz";
+            return tr_str(lang, "Słaby deszcz", "Light rain", "Leichter Regen");
         case 63:
-            return "Deszcz";
+            return tr_str(lang, "Deszcz", "Rain", "Regen");
         case 65:
-            return "Silny deszcz";
+            return tr_str(lang, "Silny deszcz", "Heavy rain", "Starker Regen");
         case 66:
         case 67:
-            return "Marznący deszcz";
+            return tr_str(lang, "Marznący deszcz", "Freezing rain", "Gefrierender Regen");
         case 71:
-            return "Słaby śnieg";
+            return tr_str(lang, "Słaby śnieg", "Light snow", "Leichter Schneefall");
         case 73:
-            return "Śnieg";
+            return tr_str(lang, "Śnieg", "Snow", "Schneefall");
         case 75:
-            return "Silny śnieg";
+            return tr_str(lang, "Silny śnieg", "Heavy snow", "Starker Schneefall");
         case 77:
-            return "Śnieg ziarnisty";
+            return tr_str(lang, "Śnieg ziarnisty", "Snow grains", "Schneegriesel");
         case 80:
         case 81:
         case 82:
-            return "Przelotny deszcz";
+            return tr_str(lang, "Przelotny deszcz", "Rain showers", "Regenschauer");
         case 85:
         case 86:
-            return "Przelotny śnieg";
+            return tr_str(lang, "Przelotny śnieg", "Snow showers", "Schneeschauer");
         case 95:
-            return "Burza";
+            return tr_str(lang, "Burza", "Thunderstorm", "Gewitter");
         case 96:
         case 99:
-            return "Burza z gradem";
+            return tr_str(lang, "Burza z gradem", "Thunderstorm with hail", "Gewitter mit Hagel");
         default:
             break;
     }
 
-    if (cloud_cover_pct <= 10) return "Bezchmurnie";
-    if (cloud_cover_pct <= 40) return "Małe zachmurzenie";
-    if (cloud_cover_pct <= 75) return "Umiarkowane zachmurzenie";
-    return "Pochmurno";
+    if (cloud_cover_pct <= 10) return tr_str(lang, "Bezchmurnie", "Clear sky", "Klar");
+    if (cloud_cover_pct <= 40) return tr_str(lang, "Małe zachmurzenie", "Mostly clear", "Leicht bewölkt");
+    if (cloud_cover_pct <= 75) return tr_str(lang, "Umiarkowane zachmurzenie", "Partly cloudy", "Mäßig bewölkt");
+    return tr_str(lang, "Pochmurno", "Overcast", "Bedeckt");
 }
 
-const char *weather_wind_direction_str(int deg) {
+const char *weather_code_description_pl(int weather_code, int cloud_cover_pct) {
+    return weather_code_description(weather_code, cloud_cover_pct, LANG_PL);
+}
+
+const char *weather_wind_direction_str(int deg, AppLanguage lang) {
     if (deg < 0) {
         return "";
     }
-    static const char *dirs[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+    static const char *dirs_intl[] = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+    static const char *dirs_de[]   = {"N", "NO", "O", "SO", "S", "SW", "W", "NW"};
     int idx = ((deg % 360) + 360 + 22) % 360 / 45;
-    return dirs[idx & 7];
+    return (lang == LANG_DE) ? dirs_de[idx & 7] : dirs_intl[idx & 7];
 }

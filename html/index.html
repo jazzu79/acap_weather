@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ACAP_Weather v1.0.5 — Konfiguracja</title>
+  <title>ACAP_Weather v1.0.6 — Konfiguracja</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -56,6 +56,44 @@
       margin: 4px 0 0;
       font-size: 0.875rem;
       color: var(--muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #082f49;
     }
 
     .badge {
@@ -568,18 +606,25 @@
     <header>
       <div class="brand">
         <h1>ACAP_Weather</h1>
-        <p>Nakładka pogodowa na wszystkie strumienie kamery AXIS (Open-Meteo)</p>
+        <p data-i18n="headerSubtitle">Nakładka pogodowa na wszystkie strumienie kamery AXIS (Open-Meteo)</p>
       </div>
-      <span class="badge">v1.0.5</span>
+      <div class="header-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="pl">PL</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="de">DE</button>
+        </div>
+        <span class="badge">v1.0.6</span>
+      </div>
     </header>
 
     <section class="card">
-      <h2>Aktualny stan pogody i postęp pobierania</h2>
-      <div id="statusBox" class="status-box wait">Ładowanie statusu z aplikacji...</div>
+      <h2 data-i18n="statusCardTitle">Aktualny stan pogody i postęp pobierania</h2>
+      <div id="statusBox" class="status-box wait" data-i18n="statusLoading">Ładowanie statusu z aplikacji...</div>
 
       <div class="progress-panel">
         <div class="progress-header">
-          <span id="progressStage" class="progress-stage">Łączenie z aplikacją ACAP_Weather...</span>
+          <span id="progressStage" class="progress-stage" data-i18n="connectingApp">Łączenie z aplikacją ACAP_Weather...</span>
           <span id="progressPct" class="progress-pct">0%</span>
         </div>
         <div class="progress-track">
@@ -592,100 +637,104 @@
 
         <div class="log-box">
           <div class="log-box-head">
-            <span>Dziennik postępu pobierania (na żywo z kamery)</span>
+            <span data-i18n="logHead">Dziennik postępu pobierania (na żywo z kamery)</span>
           </div>
           <ul id="progressLog" class="log-list">
-            <li><span class="log-time">--:--:--</span>Oczekiwanie na zdarzenia...</li>
+            <li><span class="log-time">--:--:--</span><span data-i18n="waitingEvents">Oczekiwanie na zdarzenia...</span></li>
           </ul>
         </div>
 
         <div class="streams-box">
           <div class="log-box-head">
-            <span>Strumienie z aktywną nakładką pogodową</span>
+            <span data-i18n="streamsHead">Strumienie z aktywną nakładką pogodową</span>
           </div>
           <div id="streamsList" class="streams-chips">
-            <span class="hint">Oczekiwanie na otwarcie strumienia wideo...</span>
+            <span class="hint" data-i18n="waitingStream">Oczekiwanie na otwarcie strumienia wideo...</span>
           </div>
         </div>
       </div>
     </section>
 
     <section class="card">
-      <h2>Konfiguracja</h2>
+      <h2 data-i18n="configTitle">Konfiguracja</h2>
       <form id="configForm">
         <div class="form-grid">
           <div class="form-group full">
-            <label for="city">Miejscowość (lub współrzędne GPS: lat, lon)</label>
+            <label for="language" data-i18n="languageLabel">Język aplikacji i nakładki</label>
+            <select id="language" name="language">
+              <option value="pl">Polski (PL)</option>
+              <option value="en">English (EN)</option>
+              <option value="de">Deutsch (DE)</option>
+            </select>
+            <span class="hint" data-i18n="languageHint">Zmienia język panelu konfiguracyjnego oraz tekstu wyświetlanego na obrazie kamery.</span>
+          </div>
+
+          <div class="form-group full">
+            <label for="city" data-i18n="cityLabel">Miejscowość (lub współrzędne GPS: lat, lon)</label>
             <div class="input-with-btn">
               <input type="text" id="city" name="city" maxlength="100" required placeholder="np. Warszawa, Kraków, Zakopane lub 52.2297, 21.0122">
-              <button type="button" class="btn-secondary" id="searchCityBtn">Szukaj w bazie</button>
-              <button type="button" class="btn-success" id="fetchNowBtn">Pobierz dane</button>
+              <button type="button" class="btn-secondary" id="searchCityBtn" data-i18n="searchBtn">Szukaj w bazie</button>
+              <button type="button" class="btn-success" id="fetchNowBtn" data-i18n="fetchNowBtn">Pobierz dane</button>
             </div>
             <div id="searchResults" class="search-results"></div>
 
             <div class="info-box">
-              <div class="info-box-title">Gdzie szukać dostępnych miejscowości?</div>
-              Aplikacja nie ma sztywnej listy — wyszukuje miejscowości na żywo w światowej bazie <strong>Open-Meteo / GeoNames</strong> (kilkanaście milionów miast i wsi, w tym niemal cała Polska).
-              <ul>
-                <li><strong>Wyszukiwarka powyżej:</strong> wpisz nazwę (np. <code>Dąbrowa</code>, <code>Sopot</code>) i kliknij <em>Szukaj w bazie</em>, a potem wybierz pozycję z listy — dane pobiorą się natychmiast.</li>
-                <li><strong>Ręczne wpisanie:</strong> wpisz nazwę lub współrzędne i kliknij <strong>Pobierz dane</strong> (albo naciśnij Enter).</li>
-                <li><strong>Katalog GeoNames:</strong> pełna baza nazw na <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">geonames.org</a>.</li>
-                <li><strong>Podgląd Open-Meteo:</strong> sprawdź wyniki dla wpisanej nazwy: <a id="openMeteoCheckLink" href="https://geocoding-api.open-meteo.com/v1/search?name=Warszawa&amp;count=10&amp;language=pl&amp;format=json" target="_blank" rel="noopener noreferrer">Otwórz wyniki wyszukiwania Open-Meteo</a>.</li>
-                <li><strong>Dokładny punkt z Google Maps:</strong> otwórz <a href="https://maps.google.com/" target="_blank" rel="noopener noreferrer">Google Maps</a>, kliknij prawym przyciskiem myszy na mapie i wklej współrzędne <code>lat, lon</code> (np. <code>52.2297, 21.0122</code>).</li>
-              </ul>
+              <div class="info-box-title" data-i18n="infoTitle">Gdzie szukać dostępnych miejscowości?</div>
+              <span id="infoIntro"></span>
+              <ul id="infoList"></ul>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="position">Pozycja na obrazie</label>
+            <label for="position" data-i18n="positionLabel">Pozycja na obrazie</label>
             <select id="position" name="position">
-              <option value="top_left">Lewy górny róg</option>
-              <option value="top_right">Prawy górny róg</option>
-              <option value="bottom_left">Lewy dolny róg</option>
-              <option value="bottom_right">Prawy dolny róg</option>
+              <option value="top_left" data-i18n="posTopLeft">Lewy górny róg</option>
+              <option value="top_right" data-i18n="posTopRight">Prawy górny róg</option>
+              <option value="bottom_left" data-i18n="posBottomLeft">Lewy dolny róg</option>
+              <option value="bottom_right" data-i18n="posBottomRight">Prawy dolny róg</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="fontSize">Rozmiar czcionki</label>
+            <label for="fontSize" data-i18n="fontSizeLabel">Rozmiar czcionki</label>
             <select id="fontSize" name="fontSize">
-              <option value="small">Mała</option>
-              <option value="medium">Średnia</option>
-              <option value="large">Duża</option>
+              <option value="small" data-i18n="fontSmall">Mała</option>
+              <option value="medium" data-i18n="fontMedium">Średnia</option>
+              <option value="large" data-i18n="fontLarge">Duża</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label for="updateInterval">Interwał odświeżania (sekundy)</label>
+            <label for="updateInterval" data-i18n="intervalLabel">Interwał odświeżania (sekundy)</label>
             <input type="number" id="updateInterval" name="updateInterval" min="30" max="3600" step="10" required value="300">
-            <span class="hint">Zakres: 30 – 3600 s (domyślnie 300 s = 5 min).</span>
+            <span class="hint" data-i18n="intervalHint">Zakres: 30 – 3600 s (domyślnie 300 s = 5 min).</span>
           </div>
 
           <div class="form-group">
-            <label>Widoczność nakładki</label>
+            <label data-i18n="visibilityLabel">Widoczność nakładki</label>
             <div class="checkbox-row">
               <input type="checkbox" id="showOverlay" name="showOverlay" checked>
-              <label for="showOverlay">Wyświetlaj pogodę na wszystkich strumieniach kamery</label>
+              <label for="showOverlay" data-i18n="showOverlayLabel">Wyświetlaj pogodę na wszystkich strumieniach kamery</label>
             </div>
           </div>
 
           <div class="form-group full">
             <div class="range-header">
-              <label for="bgTransparency">Przezroczystość tła nakładki</label>
+              <label for="bgTransparency" data-i18n="transparencyLabel">Przezroczystość tła nakładki</label>
               <span id="bgTransparencyVal" class="range-value">25%</span>
             </div>
             <input type="range" id="bgTransparency" name="bgTransparency" min="0" max="100" step="5" value="25">
             <div class="range-scale">
-              <span>0% (pełne ciemne tło)</span>
-              <span>50% (półprzezroczyste)</span>
-              <span>100% (całkowicie przezroczyste)</span>
+              <span data-i18n="transp0">0% (pełne ciemne tło)</span>
+              <span data-i18n="transp50">50% (półprzezroczyste)</span>
+              <span data-i18n="transp100">100% (całkowicie przezroczyste)</span>
             </div>
           </div>
         </div>
 
         <div class="actions">
-          <button type="submit" class="btn-primary" id="saveBtn">Zapisz ustawienia</button>
-          <button type="button" class="btn-success" id="refreshBtn">Pobierz dane teraz</button>
+          <button type="submit" class="btn-primary" id="saveBtn" data-i18n="saveBtn">Zapisz ustawienia</button>
+          <button type="button" class="btn-success" id="refreshBtn" data-i18n="refreshBtn">Pobierz dane teraz</button>
         </div>
 
         <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -693,9 +742,9 @@
     </section>
 
     <section class="card">
-      <h2>Podgląd układu nakładki</h2>
+      <h2 data-i18n="previewTitle">Podgląd układu nakładki</h2>
       <div class="preview-frame">
-        <div class="preview-label">PODGLĄD STRUMIENIA</div>
+        <div class="preview-label" data-i18n="previewWatermark">PODGLĄD STRUMIENIA</div>
         <div id="previewOverlay" class="preview-overlay pos-top_left size-medium">
           <div class="p-title" id="previewTitle">Warszawa   --.-°C</div>
           <div class="p-line" id="previewCloud">Zachmurzenie: --%</div>
@@ -711,9 +760,253 @@
       const API_STATUS_URL = '/local/acap_weather/api/status';
       const API_FETCH_URL = '/local/acap_weather/api/fetch';
       const GROUP = 'acap_weather';
+      const STORAGE_LANG_KEY = 'acap_weather_lang';
+
+      const I18N = {
+        pl: {
+          locale: 'pl-PL',
+          titleSuffix: 'Konfiguracja',
+          headerSubtitle: 'Nakładka pogodowa na wszystkie strumienie kamery AXIS (Open-Meteo)',
+          statusCardTitle: 'Aktualny stan pogody i postęp pobierania',
+          statusLoading: 'Ładowanie statusu z aplikacji...',
+          connectingApp: 'Łączenie z aplikacją ACAP_Weather...',
+          logHead: 'Dziennik postępu pobierania (na żywo z kamery)',
+          waitingEvents: 'Oczekiwanie na zdarzenia...',
+          streamsHead: 'Strumienie z aktywną nakładką pogodową',
+          waitingStream: 'Oczekiwanie na otwarcie strumienia wideo...',
+          noActiveStreams: 'Brak aktywnych strumieni wideo (otwórz podgląd lub RTSP).',
+          configTitle: 'Konfiguracja',
+          languageLabel: 'Język aplikacji i nakładki',
+          languageHint: 'Zmienia język panelu konfiguracyjnego oraz tekstu wyświetlanego na obrazie kamery.',
+          cityLabel: 'Miejscowość (lub współrzędne GPS: lat, lon)',
+          cityPlaceholder: 'np. Warszawa, Kraków, Zakopane lub 52.2297, 21.0122',
+          searchBtn: 'Szukaj w bazie',
+          fetchNowBtn: 'Pobierz dane',
+          infoTitle: 'Gdzie szukać dostępnych miejscowości?',
+          infoIntro: 'Aplikacja nie ma sztywnej listy — wyszukuje miejscowości na żywo w światowej bazie <strong>Open-Meteo / GeoNames</strong> (kilkanaście milionów miast i wsi na całym świecie).',
+          infoItem1: '<strong>Wyszukiwarka powyżej:</strong> wpisz nazwę (np. <code>Dąbrowa</code>, <code>Sopot</code>) i kliknij <em>Szukaj w bazie</em>, a potem wybierz pozycję z listy — dane pobiorą się natychmiast.',
+          infoItem2: '<strong>Ręczne wpisanie:</strong> wpisz nazwę lub współrzędne i kliknij <strong>Pobierz dane</strong> (albo naciśnij Enter).',
+          infoItem3: '<strong>Katalog GeoNames:</strong> pełna baza nazw na <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">geonames.org</a>.',
+          infoItem4Prefix: '<strong>Podgląd Open-Meteo:</strong> sprawdź wyniki dla wpisanej nazwy: ',
+          infoItem4Link: 'Otwórz wyniki wyszukiwania Open-Meteo',
+          infoItem5: '<strong>Dokładny punkt z Google Maps:</strong> otwórz <a href="https://maps.google.com/" target="_blank" rel="noopener noreferrer">Google Maps</a>, kliknij prawym przyciskiem myszy na mapie i wklej współrzędne <code>lat, lon</code> (np. <code>52.2297, 21.0122</code>).',
+          positionLabel: 'Pozycja na obrazie',
+          posTopLeft: 'Lewy górny róg',
+          posTopRight: 'Prawy górny róg',
+          posBottomLeft: 'Lewy dolny róg',
+          posBottomRight: 'Prawy dolny róg',
+          fontSizeLabel: 'Rozmiar czcionki',
+          fontSmall: 'Mała',
+          fontMedium: 'Średnia',
+          fontLarge: 'Duża',
+          intervalLabel: 'Interwał odświeżania (sekundy)',
+          intervalHint: 'Zakres: 30 – 3600 s (domyślnie 300 s = 5 min).',
+          visibilityLabel: 'Widoczność nakładki',
+          showOverlayLabel: 'Wyświetlaj pogodę na wszystkich strumieniach kamery',
+          transparencyLabel: 'Przezroczystość tła nakładki',
+          transp0: '0% (pełne ciemne tło)',
+          transp50: '50% (półprzezroczyste)',
+          transp100: '100% (całkowicie przezroczyste)',
+          saveBtn: 'Zapisz ustawienia',
+          refreshBtn: 'Pobierz dane teraz',
+          previewTitle: 'Podgląd układu nakładki',
+          previewWatermark: 'PODGLĄD STRUMIENIA',
+          nextRefreshInProgress: 'Następne pobranie: w trakcie...',
+          nextRefreshSoon: 'Następne pobranie: za chwilę...',
+          nextRefreshMinSec: (m, s) => 'Następne automatyczne pobranie za: ' + m + ' min ' + s + ' s',
+          nextRefreshSec: (s) => 'Następne automatyczne pobranie za: ' + s + ' s',
+          lastRead: (t) => 'Ostatni odczyt: ' + t,
+          noData: 'Brak danych.',
+          ready: 'Gotowe',
+          donePct: '100% — Gotowe',
+          errorLabel: 'Błąd',
+          cloudLabel: 'Zachmurzenie',
+          humidityLabel: 'Wilgotność',
+          windLabel: 'Wiatr',
+          streamChip: (st, rot) => 'Kam ' + st.camera + ' • ' + st.width + '×' + st.height + rot +
+            ' (' + st.type + ', nakł. ' + st.ovl_w + '×' + st.ovl_h + ')',
+          apiError: (m) => 'Brak połączenia z lokalnym API aplikacji (' + m + ').',
+          loadParamErr: (m) => 'Nie udało się odczytać parametrów konfiguracyjnych: ' + m,
+          enterCity: 'Wpisz nazwę miejscowości.',
+          savedAndFetching: (c) => 'Zapisano ustawienia i uruchomiono pobieranie danych dla: ' + c,
+          fetchingFor: (c) => 'Pobieranie danych pogodowych dla: ' + c + '...',
+          langSaved: 'Zmieniono język aplikacji i nakładki na: Polski.',
+          genericErr: (m) => 'Błąd: ' + m,
+          searchMinChars: 'Wpisz co najmniej 2 znaki nazwy miejscowości.',
+          searchingCity: (q) => 'Szukanie miejscowości "' + q + '" w bazie Open-Meteo...',
+          searchNoResults: 'Brak wyników w bazie Open-Meteo dla podanej nazwy. Spróbuj krótszej nazwy lub współrzędnych lat, lon z Google Maps.',
+          populationPrefix: 'ludność: ',
+          searchFetchErr: (m) => 'Nie udało się połączyć z wyszukiwarką Open-Meteo z poziomu przeglądarki (' + m + '). Wpisz miejscowość ręcznie i kliknij „Pobierz dane”.'
+        },
+        en: {
+          locale: 'en-GB',
+          titleSuffix: 'Configuration',
+          headerSubtitle: 'Weather overlay for all AXIS camera streams (Open-Meteo)',
+          statusCardTitle: 'Current weather status & fetch progress',
+          statusLoading: 'Loading status from application...',
+          connectingApp: 'Connecting to ACAP_Weather...',
+          logHead: 'Fetch progress log (live from camera)',
+          waitingEvents: 'Waiting for events...',
+          streamsHead: 'Streams with active weather overlay',
+          waitingStream: 'Waiting for a video stream to open...',
+          noActiveStreams: 'No active video streams (open live view or RTSP).',
+          configTitle: 'Configuration',
+          languageLabel: 'Application & overlay language',
+          languageHint: 'Changes the language of this configuration page and the text shown on the camera overlay.',
+          cityLabel: 'Location (or GPS coordinates: lat, lon)',
+          cityPlaceholder: 'e.g. London, Warsaw, Berlin or 52.2297, 21.0122',
+          searchBtn: 'Search database',
+          fetchNowBtn: 'Fetch data',
+          infoTitle: 'Where to find available locations?',
+          infoIntro: 'The app does not use a fixed list — it searches live in the global <strong>Open-Meteo / GeoNames</strong> database (millions of cities and towns worldwide).',
+          infoItem1: '<strong>Search above:</strong> enter a name (e.g. <code>London</code>, <code>Warsaw</code>) and click <em>Search database</em>, then pick an entry from the list — data will be fetched immediately.',
+          infoItem2: '<strong>Manual entry:</strong> enter a location name or coordinates and click <strong>Fetch data</strong> (or press Enter).',
+          infoItem3: '<strong>GeoNames directory:</strong> full place-name database at <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">geonames.org</a>.',
+          infoItem4Prefix: '<strong>Open-Meteo preview:</strong> inspect results for the entered name: ',
+          infoItem4Link: 'Open Open-Meteo search results',
+          infoItem5: '<strong>Exact point from Google Maps:</strong> open <a href="https://maps.google.com/" target="_blank" rel="noopener noreferrer">Google Maps</a>, right-click on the map and paste the <code>lat, lon</code> coordinates (e.g. <code>52.2297, 21.0122</code>).',
+          positionLabel: 'Overlay position',
+          posTopLeft: 'Top left corner',
+          posTopRight: 'Top right corner',
+          posBottomLeft: 'Bottom left corner',
+          posBottomRight: 'Bottom right corner',
+          fontSizeLabel: 'Font size',
+          fontSmall: 'Small',
+          fontMedium: 'Medium',
+          fontLarge: 'Large',
+          intervalLabel: 'Update interval (seconds)',
+          intervalHint: 'Range: 30 – 3600 s (default 300 s = 5 min).',
+          visibilityLabel: 'Overlay visibility',
+          showOverlayLabel: 'Show weather overlay on all camera streams',
+          transparencyLabel: 'Overlay background transparency',
+          transp0: '0% (solid dark background)',
+          transp50: '50% (semi-transparent)',
+          transp100: '100% (fully transparent)',
+          saveBtn: 'Save settings',
+          refreshBtn: 'Fetch data now',
+          previewTitle: 'Overlay layout preview',
+          previewWatermark: 'STREAM PREVIEW',
+          nextRefreshInProgress: 'Next fetch: in progress...',
+          nextRefreshSoon: 'Next fetch: in a moment...',
+          nextRefreshMinSec: (m, s) => 'Next automatic fetch in: ' + m + ' min ' + s + ' s',
+          nextRefreshSec: (s) => 'Next automatic fetch in: ' + s + ' s',
+          lastRead: (t) => 'Last read: ' + t,
+          noData: 'No data.',
+          ready: 'Ready',
+          donePct: '100% — Ready',
+          errorLabel: 'Error',
+          cloudLabel: 'Cloud cover',
+          humidityLabel: 'Humidity',
+          windLabel: 'Wind',
+          streamChip: (st, rot) => 'Cam ' + st.camera + ' • ' + st.width + '×' + st.height + rot +
+            ' (' + st.type + ', ovl. ' + st.ovl_w + '×' + st.ovl_h + ')',
+          apiError: (m) => 'Cannot connect to local application API (' + m + ').',
+          loadParamErr: (m) => 'Failed to read configuration parameters: ' + m,
+          enterCity: 'Please enter a location name.',
+          savedAndFetching: (c) => 'Settings saved and weather fetch started for: ' + c,
+          fetchingFor: (c) => 'Fetching weather data for: ' + c + '...',
+          langSaved: 'Application and overlay language changed to: English.',
+          genericErr: (m) => 'Error: ' + m,
+          searchMinChars: 'Enter at least 2 characters of the location name.',
+          searchingCity: (q) => 'Searching for "' + q + '" in Open-Meteo...',
+          searchNoResults: 'No results found in Open-Meteo. Try a shorter name or lat, lon coordinates from Google Maps.',
+          populationPrefix: 'population: ',
+          searchFetchErr: (m) => 'Failed to reach Open-Meteo search from browser (' + m + '). Enter the location manually and click "Fetch data".'
+        },
+        de: {
+          locale: 'de-DE',
+          titleSuffix: 'Konfiguration',
+          headerSubtitle: 'Wetter-Overlay für alle AXIS-Kamerastreams (Open-Meteo)',
+          statusCardTitle: 'Aktueller Wetterstatus & Abruffortschritt',
+          statusLoading: 'Status wird aus der Anwendung geladen...',
+          connectingApp: 'Verbindung zu ACAP_Weather wird hergestellt...',
+          logHead: 'Abrufprotokoll (live von der Kamera)',
+          waitingEvents: 'Warte auf Ereignisse...',
+          streamsHead: 'Streams mit aktivem Wetter-Overlay',
+          waitingStream: 'Warte auf das Öffnen eines Videostreams...',
+          noActiveStreams: 'Keine aktiven Videostreams (Live-Ansicht oder RTSP öffnen).',
+          configTitle: 'Konfiguration',
+          languageLabel: 'Sprache der Anwendung & des Overlays',
+          languageHint: 'Ändert die Sprache dieser Konfigurationsseite sowie der Einblendung im Kamerabild.',
+          cityLabel: 'Ort (oder GPS-Koordinaten: lat, lon)',
+          cityPlaceholder: 'z. B. Berlin, München, Warschau oder 52.5200, 13.4050',
+          searchBtn: 'In Datenbank suchen',
+          fetchNowBtn: 'Daten abrufen',
+          infoTitle: 'Wo findet man verfügbare Orte?',
+          infoIntro: 'Die Anwendung verwendet keine feste Liste — sie sucht live in der weltweiten Datenbank <strong>Open-Meteo / GeoNames</strong> (Millionen Städte und Orte weltweit).',
+          infoItem1: '<strong>Suche oben:</strong> Namen eingeben (z. B. <code>Berlin</code>, <code>Hamburg</code>) und auf <em>In Datenbank suchen</em> klicken, dann einen Eintrag wählen — die Daten werden sofort abgerufen.',
+          infoItem2: '<strong>Manuelle Eingabe:</strong> Ortsnamen oder Koordinaten eingeben und auf <strong>Daten abrufen</strong> klicken (oder Enter drücken).',
+          infoItem3: '<strong>GeoNames-Verzeichnis:</strong> vollständige Ortsdatenbank unter <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">geonames.org</a>.',
+          infoItem4Prefix: '<strong>Open-Meteo-Vorschau:</strong> Ergebnisse für den eingegebenen Namen prüfen: ',
+          infoItem4Link: 'Open-Meteo-Suchergebnisse öffnen',
+          infoItem5: '<strong>Genauer Punkt aus Google Maps:</strong> <a href="https://maps.google.com/" target="_blank" rel="noopener noreferrer">Google Maps</a> öffnen, mit rechts auf die Karte klicken und die Koordinaten <code>lat, lon</code> einfügen (z. B. <code>52.5200, 13.4050</code>).',
+          positionLabel: 'Position im Bild',
+          posTopLeft: 'Oben links',
+          posTopRight: 'Oben rechts',
+          posBottomLeft: 'Unten links',
+          posBottomRight: 'Unten rechts',
+          fontSizeLabel: 'Schriftgröße',
+          fontSmall: 'Klein',
+          fontMedium: 'Mittel',
+          fontLarge: 'Groß',
+          intervalLabel: 'Aktualisierungsintervall (Sekunden)',
+          intervalHint: 'Bereich: 30 – 3600 s (Standard 300 s = 5 Min.).',
+          visibilityLabel: 'Overlay-Sichtbarkeit',
+          showOverlayLabel: 'Wetter-Overlay in allen Kamerastreams anzeigen',
+          transparencyLabel: 'Hintergrundtransparenz des Overlays',
+          transp0: '0% (dunkler Hintergrund)',
+          transp50: '50% (halbtransparent)',
+          transp100: '100% (vollständig transparent)',
+          saveBtn: 'Einstellungen speichern',
+          refreshBtn: 'Daten jetzt abrufen',
+          previewTitle: 'Overlay-Vorschau',
+          previewWatermark: 'STREAM-VORSCHAU',
+          nextRefreshInProgress: 'Nächster Abruf: läuft...',
+          nextRefreshSoon: 'Nächster Abruf: in Kürze...',
+          nextRefreshMinSec: (m, s) => 'Nächster automatischer Abruf in: ' + m + ' Min. ' + s + ' s',
+          nextRefreshSec: (s) => 'Nächster automatischer Abruf in: ' + s + ' s',
+          lastRead: (t) => 'Letzter Abruf: ' + t,
+          noData: 'Keine Daten.',
+          ready: 'Bereit',
+          donePct: '100% — Bereit',
+          errorLabel: 'Fehler',
+          cloudLabel: 'Bewölkung',
+          humidityLabel: 'Luftfeuchtigkeit',
+          windLabel: 'Wind',
+          streamChip: (st, rot) => 'Kam ' + st.camera + ' • ' + st.width + '×' + st.height + rot +
+            ' (' + st.type + ', Ovl. ' + st.ovl_w + '×' + st.ovl_h + ')',
+          apiError: (m) => 'Keine Verbindung zur lokalen Anwendungs-API (' + m + ').',
+          loadParamErr: (m) => 'Konfigurationsparameter konnten nicht gelesen werden: ' + m,
+          enterCity: 'Bitte einen Ortsnamen eingeben.',
+          savedAndFetching: (c) => 'Einstellungen gespeichert und Wetterabruf gestartet für: ' + c,
+          fetchingFor: (c) => 'Wetterdaten werden abgerufen für: ' + c + '...',
+          langSaved: 'Sprache der Anwendung und des Overlays geändert auf: Deutsch.',
+          genericErr: (m) => 'Fehler: ' + m,
+          searchMinChars: 'Bitte mindestens 2 Zeichen des Ortsnamens eingeben.',
+          searchingCity: (q) => 'Suche nach "' + q + '" in Open-Meteo...',
+          searchNoResults: 'Keine Ergebnisse in Open-Meteo gefunden. Versuchen Sie einen kürzeren Namen oder lat, lon-Koordinaten aus Google Maps.',
+          populationPrefix: 'Einwohner: ',
+          searchFetchErr: (m) => 'Open-Meteo-Suche konnte im Browser nicht erreicht werden (' + m + '). Ort manuell eingeben und auf „Daten abrufen“ klicken.'
+        }
+      };
+
+      function normalizeLang(val) {
+        if (!val) return 'pl';
+        const lower = String(val).trim().toLowerCase();
+        if (lower === 'en' || lower === 'english') return 'en';
+        if (lower === 'de' || lower === 'deutsch' || lower === 'german') return 'de';
+        return 'pl';
+      }
+
+      let currentLang = 'pl';
+      try {
+        const saved = localStorage.getItem(STORAGE_LANG_KEY);
+        if (saved) currentLang = normalizeLang(saved);
+      } catch (_) {}
 
       let paramPrefix = 'root.acap_weather';
       let paramKeys = {
+        language: 'Language',
         city: 'City',
         updateinterval: 'UpdateInterval',
         position: 'Position',
@@ -727,6 +1020,10 @@
       let fastPollTimer = null;
       let fastPollTicks = 0;
 
+      const elVersionBadge = document.querySelector('.badge');
+      const appVersionText = (elVersionBadge ? elVersionBadge.textContent.trim() : 'v1.0.5');
+      const elLangButtons = document.querySelectorAll('.lang-btn');
+      const elLanguage = document.getElementById('language');
       const elCity = document.getElementById('city');
       const elPosition = document.getElementById('position');
       const elFontSize = document.getElementById('fontSize');
@@ -745,7 +1042,8 @@
       const elSearchBtn = document.getElementById('searchCityBtn');
       const elFetchNowBtn = document.getElementById('fetchNowBtn');
       const elSearchResults = document.getElementById('searchResults');
-      const elOpenMeteoLink = document.getElementById('openMeteoCheckLink');
+      const elInfoIntro = document.getElementById('infoIntro');
+      const elInfoList = document.getElementById('infoList');
       const elToast = document.getElementById('toast');
       const elSaveBtn = document.getElementById('saveBtn');
       const elRefreshBtn = document.getElementById('refreshBtn');
@@ -754,36 +1052,89 @@
       const elPreviewCloud = document.getElementById('previewCloud');
       const elPreviewWind = document.getElementById('previewWind');
 
+      function dict() {
+        return I18N[currentLang] || I18N.pl;
+      }
+
       function showToast(msg, ok) {
         elToast.textContent = msg;
         elToast.className = 'toast show ' + (ok ? 'ok' : 'err');
       }
 
       function updateOpenMeteoLink() {
+        const elOpenMeteoLink = document.getElementById('openMeteoCheckLink');
+        if (!elOpenMeteoLink) return;
         const raw = elCity.value.trim().replace(/\s*\([^)]*\)\s*$/, '') || 'Warszawa';
         elOpenMeteoLink.href = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
-          encodeURIComponent(raw) + '&count=10&language=pl&format=json';
+          encodeURIComponent(raw) + '&count=10&language=' + encodeURIComponent(currentLang) + '&format=json';
+      }
+
+      function renderInfoBox() {
+        const d = dict();
+        elInfoIntro.innerHTML = d.infoIntro;
+        elInfoList.innerHTML =
+          '<li>' + d.infoItem1 + '</li>' +
+          '<li>' + d.infoItem2 + '</li>' +
+          '<li>' + d.infoItem3 + '</li>' +
+          '<li>' + d.infoItem4Prefix + '<a id="openMeteoCheckLink" href="#" target="_blank" rel="noopener noreferrer">' + d.infoItem4Link + '</a>.</li>' +
+          '<li>' + d.infoItem5 + '</li>';
+        updateOpenMeteoLink();
+      }
+
+      function applyLanguage(lang) {
+        currentLang = normalizeLang(lang);
+        try {
+          localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+        } catch (_) {}
+
+        const d = dict();
+        document.documentElement.lang = currentLang;
+        document.title = 'ACAP_Weather ' + appVersionText + ' — ' + d.titleSuffix;
+
+        elLanguage.value = currentLang;
+        elLangButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.lang === currentLang);
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (typeof d[key] === 'string') {
+            el.textContent = d[key];
+          }
+        });
+
+        elCity.placeholder = d.cityPlaceholder;
+        renderInfoBox();
+        renderCountdown();
+        if (lastStatusData) {
+          renderApiStatus(lastStatusData);
+        } else {
+          elStatusMeta.textContent = d.lastRead('--');
+          updatePreview();
+        }
       }
 
       function renderCountdown() {
+        const d = dict();
         if (countdownSecondsLeft === null) {
-          elNextRefresh.textContent = 'Następne pobranie: w trakcie...';
+          elNextRefresh.textContent = d.nextRefreshInProgress;
           return;
         }
         if (countdownSecondsLeft <= 0) {
-          elNextRefresh.textContent = 'Następne pobranie: za chwilę...';
+          elNextRefresh.textContent = d.nextRefreshSoon;
           return;
         }
         const mins = Math.floor(countdownSecondsLeft / 60);
         const secs = countdownSecondsLeft % 60;
         if (mins > 0) {
-          elNextRefresh.textContent = 'Następne automatyczne pobranie za: ' + mins + ' min ' + secs + ' s';
+          elNextRefresh.textContent = d.nextRefreshMinSec(mins, secs);
         } else {
-          elNextRefresh.textContent = 'Następne automatyczne pobranie za: ' + secs + ' s';
+          elNextRefresh.textContent = d.nextRefreshSec(secs);
         }
       }
 
       function updatePreview() {
+        const d = dict();
         elPreview.className = 'preview-overlay pos-' + elPosition.value + ' size-' + elFontSize.value +
           (elShowOverlay.checked ? '' : ' hidden');
 
@@ -798,22 +1149,26 @@
           const temp = Number(lastStatusData.temperature_c).toFixed(1);
           const wdir = lastStatusData.wind_dir ? (' (' + lastStatusData.wind_dir + ')') : '';
           elPreviewTitle.textContent = name + '   ' + temp + '°C';
-          elPreviewCloud.textContent = 'Zachmurzenie: ' + lastStatusData.cloud_cover_pct + '% (' + lastStatusData.description + ')';
-          elPreviewWind.textContent = 'Wilgotność: ' + lastStatusData.humidity_pct + '%   Wiatr: ' +
+          elPreviewCloud.textContent = d.cloudLabel + ': ' + lastStatusData.cloud_cover_pct + '% (' + lastStatusData.description + ')';
+          elPreviewWind.textContent = d.humidityLabel + ': ' + lastStatusData.humidity_pct + '%   ' + d.windLabel + ': ' +
             Number(lastStatusData.wind_speed_kmh).toFixed(1) + ' km/h' + wdir;
         } else {
           const city = elCity.value.trim().replace(/\s*\([^)]*\)\s*$/, '') || 'Warszawa';
           elPreviewTitle.textContent = city + '   --.-°C';
-          elPreviewCloud.textContent = 'Zachmurzenie: --%';
-          elPreviewWind.textContent = 'Wilgotność: --%   Wiatr: -- km/h';
+          elPreviewCloud.textContent = d.cloudLabel + ': --%';
+          elPreviewWind.textContent = d.humidityLabel + ': --%   ' + d.windLabel + ': -- km/h';
         }
       }
 
       function renderApiStatus(data) {
         lastStatusData = data;
-        const statusText = (data.status_text || '').trim() || 'Brak danych.';
+        const d = dict();
+        const statusText = (data.status_text || '').trim() || d.noData;
         elStatusBox.textContent = statusText;
-        if (data.progress_state === 'error' || statusText.startsWith('Błąd:')) {
+        if (data.progress_state === 'error' ||
+            statusText.startsWith('Błąd:') ||
+            statusText.startsWith('Error:') ||
+            statusText.startsWith('Fehler:')) {
           elStatusBox.className = 'status-box err';
         } else if (data.valid) {
           elStatusBox.className = 'status-box ok';
@@ -822,17 +1177,17 @@
         }
 
         const pct = Math.max(0, Math.min(100, Number(data.progress_pct) || 0));
-        elProgressStage.textContent = data.progress_msg || 'Gotowe';
+        elProgressStage.textContent = data.progress_msg || d.ready;
         elProgressBar.style.width = pct + '%';
 
         if (data.progress_state === 'ok') {
           elProgressBar.className = 'progress-bar ok';
           elProgressPct.className = 'progress-pct ok';
-          elProgressPct.textContent = '100% — Gotowe';
+          elProgressPct.textContent = d.donePct;
         } else if (data.progress_state === 'error') {
           elProgressBar.className = 'progress-bar err';
           elProgressPct.className = 'progress-pct err';
-          elProgressPct.textContent = 'Błąd';
+          elProgressPct.textContent = d.errorLabel;
         } else {
           elProgressBar.className = 'progress-bar loading';
           elProgressPct.className = 'progress-pct';
@@ -846,7 +1201,7 @@
         }
         renderCountdown();
 
-        elStatusMeta.textContent = 'Ostatni odczyt: ' + new Date().toLocaleTimeString('pl-PL');
+        elStatusMeta.textContent = d.lastRead(new Date().toLocaleTimeString(d.locale));
 
         if (Array.isArray(data.logs) && data.logs.length > 0) {
           elProgressLog.innerHTML = '';
@@ -871,12 +1226,11 @@
             const chip = document.createElement('span');
             chip.className = 'stream-chip';
             const rot = st.rotation ? (' ' + st.rotation + '°') : '';
-            chip.textContent = 'Kam ' + st.camera + ' • ' + st.width + '×' + st.height + rot +
-              ' (' + st.type + ', nakł. ' + st.ovl_w + '×' + st.ovl_h + ')';
+            chip.textContent = d.streamChip(st, rot);
             elStreamsList.appendChild(chip);
           }
         } else {
-          elStreamsList.innerHTML = '<span class="hint">Brak aktywnych strumieni wideo (otwórz podgląd lub RTSP).</span>';
+          elStreamsList.innerHTML = '<span class="hint">' + d.noActiveStreams + '</span>';
         }
 
         updatePreview();
@@ -892,7 +1246,7 @@
           const data = await resp.json();
           renderApiStatus(data);
         } catch (err) {
-          elStatusBox.textContent = 'Brak połączenia z lokalnym API aplikacji (' + err.message + ').';
+          elStatusBox.textContent = dict().apiError(err.message);
           elStatusBox.className = 'status-box err';
         }
       }
@@ -942,6 +1296,7 @@
           const text = await resp.text();
           if (text.trim().startsWith('# Error')) throw new Error(text.trim());
           const vals = parseParamResponse(text);
+          if (vals.language !== undefined) applyLanguage(vals.language);
           if (vals.city !== undefined) elCity.value = vals.city;
           if (vals.updateinterval !== undefined) elInterval.value = vals.updateinterval;
           if (vals.position !== undefined) elPosition.value = vals.position;
@@ -955,7 +1310,7 @@
           updateOpenMeteoLink();
           updatePreview();
         } catch (err) {
-          showToast('Nie udało się odczytać parametrów konfiguracyjnych: ' + err.message, false);
+          showToast(dict().loadParamErr(err.message), false);
         }
       }
 
@@ -979,12 +1334,24 @@
         }
       }
 
+      async function handleLanguageChange(newLang) {
+        const normalized = normalizeLang(newLang);
+        applyLanguage(normalized);
+        try {
+          await saveConfigParams({ language: normalized });
+          showToast(dict().langSaved, true);
+          setTimeout(pollApiStatus, 250);
+        } catch (err) {
+          showToast(dict().genericErr(err.message), false);
+        }
+      }
+
       async function triggerImmediateFetch(cityVal) {
         const resp = await fetch(API_FETCH_URL, {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-          body: JSON.stringify({ city: cityVal })
+          body: JSON.stringify({ city: cityVal, language: currentLang })
         });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         startFastPolling();
@@ -997,9 +1364,10 @@
       }
 
       async function saveAllAndFetch(showSaveMsg) {
+        const d = dict();
         const city = elCity.value.trim();
         if (!city) {
-          showToast('Wpisz nazwę miejscowości.', false);
+          showToast(d.enterCity, false);
           elCity.focus();
           return;
         }
@@ -1011,11 +1379,10 @@
         setButtonsDisabled(true);
         elSearchResults.className = 'search-results';
         try {
-          /* 1. Natychmiast zleć pobranie przez szybkie API (działa w <1 ms) */
           await triggerImmediateFetch(city);
 
-          /* 2. Zapisz trwale parametry w kamerze */
           await saveConfigParams({
+            language: currentLang,
             city: city,
             updateinterval: interval,
             position: elPosition.value,
@@ -1024,32 +1391,31 @@
             bgtransparency: elBgTransparency.value
           });
 
-          showToast(showSaveMsg
-            ? 'Zapisano ustawienia i uruchomiono pobieranie danych dla: ' + city
-            : 'Pobieranie danych pogodowych dla: ' + city + '...', true);
+          showToast(showSaveMsg ? d.savedAndFetching(city) : d.fetchingFor(city), true);
           updatePreview();
         } catch (err) {
-          showToast('Błąd: ' + err.message, false);
+          showToast(d.genericErr(err.message), false);
         } finally {
           setButtonsDisabled(false);
         }
       }
 
       async function searchCitiesInOpenMeteo() {
+        const d = dict();
         const query = elCity.value.trim().replace(/\s*\([^)]*\)\s*$/, '');
         if (query.length < 2) {
-          elSearchResults.innerHTML = '<div class="search-msg">Wpisz co najmniej 2 znaki nazwy miejscowości.</div>';
+          elSearchResults.innerHTML = '<div class="search-msg">' + d.searchMinChars + '</div>';
           elSearchResults.className = 'search-results show';
           return;
         }
 
         elSearchBtn.disabled = true;
-        elSearchResults.innerHTML = '<div class="search-msg">Szukanie miejscowości "' + query.replace(/</g, '&lt;') + '" w bazie Open-Meteo...</div>';
+        elSearchResults.innerHTML = '<div class="search-msg">' + d.searchingCity(query.replace(/</g, '&lt;')) + '</div>';
         elSearchResults.className = 'search-results show';
 
         try {
           const url = 'https://geocoding-api.open-meteo.com/v1/search?name=' +
-            encodeURIComponent(query) + '&count=8&language=pl&format=json';
+            encodeURIComponent(query) + '&count=8&language=' + encodeURIComponent(currentLang) + '&format=json';
           const resp = await fetch(url);
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const data = await resp.json();
@@ -1057,7 +1423,7 @@
 
           elSearchResults.innerHTML = '';
           if (results.length === 0) {
-            elSearchResults.innerHTML = '<div class="search-msg">Brak wyników w bazie Open-Meteo dla podanej nazwy. Spróbuj krótszej nazwy lub współrzędnych lat, lon z Google Maps.</div>';
+            elSearchResults.innerHTML = '<div class="search-msg">' + d.searchNoResults + '</div>';
             return;
           }
 
@@ -1075,7 +1441,7 @@
             if (item.admin1) metaParts.push(item.admin1);
             if (item.admin2) metaParts.push(item.admin2);
             if (item.country) metaParts.push(item.country);
-            if (item.population) metaParts.push('ludność: ' + item.population.toLocaleString('pl-PL'));
+            if (item.population) metaParts.push(d.populationPrefix + item.population.toLocaleString(d.locale));
             sub.textContent = metaParts.join(' • ');
             left.appendChild(title);
             left.appendChild(sub);
@@ -1100,9 +1466,7 @@
           }
         } catch (err) {
           elSearchResults.innerHTML =
-            '<div class="search-msg">Nie udało się połączyć z wyszukiwarką Open-Meteo z poziomu przeglądarki (' +
-            err.message.replace(/</g, '&lt;') +
-            '). Wpisz miejscowość ręcznie i kliknij „Pobierz dane”.</div>';
+            '<div class="search-msg">' + d.searchFetchErr(err.message.replace(/</g, '&lt;')) + '</div>';
         } finally {
           elSearchBtn.disabled = false;
         }
@@ -1112,6 +1476,11 @@
         e.preventDefault();
         saveAllAndFetch(true);
       });
+
+      elLangButtons.forEach(btn => {
+        btn.addEventListener('click', () => handleLanguageChange(btn.dataset.lang));
+      });
+      elLanguage.addEventListener('change', () => handleLanguageChange(elLanguage.value));
 
       elFetchNowBtn.addEventListener('click', () => saveAllAndFetch(false));
       elRefreshBtn.addEventListener('click', () => saveAllAndFetch(false));
@@ -1123,6 +1492,7 @@
         el.addEventListener('change', updatePreview);
       });
 
+      applyLanguage(currentLang);
       loadConfigParams();
       pollApiStatus();
       setInterval(pollApiStatus, 3000);

@@ -4,7 +4,8 @@ Aplikacja ACAP (Axis Camera Application Platform) dla kamer AXIS (AXIS OS 11.x�
 
 ## Funkcje
 
-- Pobieranie aktualnej pogody (temperatura, wilgotność, zachmurzenie, wiatr, opis pogody po polsku) przez Open-Meteo (bez klucza API).
+- Pobieranie aktualnej pogody (temperatura, wilgotność, zachmurzenie, wiatr, opis pogody) przez Open-Meteo (bez klucza API).
+- Obsługa 3 języków do wyboru (**Polski**, **English**, **Deutsch**) — przełączanych w panelu WWW lub parametrem ACAP `Language` (`pl`, `en`, `de`), obejmujących interfejs WWW, nakładkę wideo, opisy pogody, kierunki wiatru, logi i geokodowanie Open-Meteo.
 - Wyszukiwanie lokalizacji po nazwie miasta (geokodowanie Open-Meteo) lub współrzędnych `lat, lon`.
 - Konfigurowalna nakładka wideo (`axoverlay` + Cairo): pozycja (4 narożniki), rozmiar czcionki, przezroczystość tła, włączanie/wyłączanie.
 - Panel konfiguracyjny WWW (`html/index.html`) z podglądem statusu, postępu odświeżania i logów aplikacji.
@@ -12,10 +13,10 @@ Aplikacja ACAP (Axis Camera Application Platform) dla kamer AXIS (AXIS OS 11.x�
 
 ## Prekompilowane binarki
 
-Gotowe pliki binarne dla architektury `aarch64` (w tym pakiet `.eap` do bezpośredniej instalacji w panelu kamery AXIS: *Apps → Add app*) znajdują się w katalogu [`releases/v1.0.5/`](releases/v1.0.5/):
+Gotowe pliki binarne dla architektury `aarch64` (w tym pakiet `.eap` do bezpośredniej instalacji w panelu kamery AXIS: *Apps → Add app*) znajdują się w katalogu [`releases/v1.0.6/`](releases/v1.0.6/):
 
-- `ACAP_Weather_1_0_5_aarch64.eap` — pakiet instalacyjny ACAP
-- `ACAP_Weather_1_0_5_LICENSE.txt` — plik licencji
+- `ACAP_Weather_1_0_6_aarch64.eap` — pakiet instalacyjny ACAP
+- `ACAP_Weather_1_0_6_LICENSE.txt` — plik licencji
 - `acap_weather` — samodzielna binarka ELF (`aarch64`)
 
 ## Wymagania do budowania

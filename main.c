@@ -48,6 +48,7 @@ typedef enum {
 
 typedef struct {
     char city[128];
+    AppLanguage language;
     int update_interval_sec;
     enum axoverlay_position_type position;
     FontScale font_scale;
@@ -145,6 +146,47 @@ static int parse_transparency_param(const char *val) {
     if (v < 0) v = 0;
     if (v > 100) v = 100;
     return v;
+}
+
+static const char *tr_ui(AppLanguage lang, const char *pl, const char *en, const char *de) {
+    switch (lang) {
+        case LANG_EN: return en;
+        case LANG_DE: return de;
+        case LANG_PL:
+        default:      return pl;
+    }
+}
+
+static void format_weather_status_locked(void) {
+    if (!g_app.weather.valid) {
+        return;
+    }
+    AppLanguage lang = g_app.config.language;
+    const WeatherData *w = &g_app.weather;
+    const char *desc = weather_code_description(w->weather_code, w->cloud_cover_pct, lang);
+    const char *wdir = weather_wind_direction_str(w->wind_direction_deg, lang);
+
+    switch (lang) {
+        case LANG_EN:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "%s | %.1f°C | Cloud cover: %d%% (%s) | Humidity: %d%% | Wind: %.1f km/h %s | Updated: %s",
+                     w->resolved_city, w->temperature_c, w->cloud_cover_pct, desc,
+                     w->humidity_pct, w->wind_speed_kmh, wdir, w->updated_at);
+            break;
+        case LANG_DE:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "%s | %.1f°C | Bewölkung: %d%% (%s) | Luftfeuchtigkeit: %d%% | Wind: %.1f km/h %s | Akt.: %s",
+                     w->resolved_city, w->temperature_c, w->cloud_cover_pct, desc,
+                     w->humidity_pct, w->wind_speed_kmh, wdir, w->updated_at);
+            break;
+        case LANG_PL:
+        default:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "%s | %.1f°C | Zachmurzenie: %d%% (%s) | Wilgotność: %d%% | Wiatr: %.1f km/h %s | Akt.: %s",
+                     w->resolved_city, w->temperature_c, w->cloud_cover_pct, desc,
+                     w->humidity_pct, w->wind_speed_kmh, wdir, w->updated_at);
+            break;
+    }
 }
 
 static gint align16(gint value) {
@@ -516,31 +558,68 @@ static void render_overlay_cb(gpointer rendering_context,
     char line3[256];
 
     if (weather.valid) {
-        const char *desc = weather_code_description_pl(weather.weather_code, weather.cloud_cover_pct);
-        const char *wdir = weather_wind_direction_str(weather.wind_direction_deg);
+        const char *desc = weather_code_description(weather.weather_code,
+                                                    weather.cloud_cover_pct,
+                                                    cfg.language);
+        const char *wdir = weather_wind_direction_str(weather.wind_direction_deg, cfg.language);
 
         snprintf(line1, sizeof(line1), "%s   %.1f°C%s",
                  weather.resolved_city[0] ? weather.resolved_city : weather.requested_city,
                  weather.temperature_c,
                  weather.stale ? " (!)" : "");
-        snprintf(line2, sizeof(line2), "Zachmurzenie: %d%% (%s)",
-                 weather.cloud_cover_pct, desc);
-        if (wdir[0] != '\0') {
-            snprintf(line3, sizeof(line3), "Wilgotność: %d%%   Wiatr: %.1f km/h (%s)",
-                     weather.humidity_pct, weather.wind_speed_kmh, wdir);
-        } else {
-            snprintf(line3, sizeof(line3), "Wilgotność: %d%%   Wiatr: %.1f km/h",
-                     weather.humidity_pct, weather.wind_speed_kmh);
+        switch (cfg.language) {
+            case LANG_EN:
+                snprintf(line2, sizeof(line2), "Cloud cover: %d%% (%s)",
+                         weather.cloud_cover_pct, desc);
+                if (wdir[0] != '\0') {
+                    snprintf(line3, sizeof(line3), "Humidity: %d%%   Wind: %.1f km/h (%s)",
+                             weather.humidity_pct, weather.wind_speed_kmh, wdir);
+                } else {
+                    snprintf(line3, sizeof(line3), "Humidity: %d%%   Wind: %.1f km/h",
+                             weather.humidity_pct, weather.wind_speed_kmh);
+                }
+                break;
+            case LANG_DE:
+                snprintf(line2, sizeof(line2), "Bewölkung: %d%% (%s)",
+                         weather.cloud_cover_pct, desc);
+                if (wdir[0] != '\0') {
+                    snprintf(line3, sizeof(line3), "Luftfeuchtigkeit: %d%%   Wind: %.1f km/h (%s)",
+                             weather.humidity_pct, weather.wind_speed_kmh, wdir);
+                } else {
+                    snprintf(line3, sizeof(line3), "Luftfeuchtigkeit: %d%%   Wind: %.1f km/h",
+                             weather.humidity_pct, weather.wind_speed_kmh);
+                }
+                break;
+            case LANG_PL:
+            default:
+                snprintf(line2, sizeof(line2), "Zachmurzenie: %d%% (%s)",
+                         weather.cloud_cover_pct, desc);
+                if (wdir[0] != '\0') {
+                    snprintf(line3, sizeof(line3), "Wilgotność: %d%%   Wiatr: %.1f km/h (%s)",
+                             weather.humidity_pct, weather.wind_speed_kmh, wdir);
+                } else {
+                    snprintf(line3, sizeof(line3), "Wilgotność: %d%%   Wiatr: %.1f km/h",
+                             weather.humidity_pct, weather.wind_speed_kmh);
+                }
+                break;
         }
     } else if (err_msg[0] != '\0') {
         snprintf(line1, sizeof(line1), "ACAP_Weather v%s — %s",
                  APP_VERSION, cfg.city[0] ? cfg.city : DEFAULT_CITY);
         snprintf(line2, sizeof(line2), "%s", err_msg);
-        snprintf(line3, sizeof(line3), "Ponawianie automatyczne...");
+        snprintf(line3, sizeof(line3), "%s",
+                 tr_ui(cfg.language,
+                       "Ponawianie automatyczne...",
+                       "Retrying automatically...",
+                       "Automatischer Neuversuch..."));
     } else {
         snprintf(line1, sizeof(line1), "ACAP_Weather v%s — %s",
                  APP_VERSION, cfg.city[0] ? cfg.city : DEFAULT_CITY);
-        snprintf(line2, sizeof(line2), "Pobieranie danych pogodowych...");
+        snprintf(line2, sizeof(line2), "%s",
+                 tr_ui(cfg.language,
+                       "Pobieranie danych pogodowych...",
+                       "Fetching weather data...",
+                       "Wetterdaten werden abgerufen..."));
         line3[0] = '\0';
     }
 
@@ -710,9 +789,27 @@ static void trigger_fetch_locked(const char *new_city, const char *reason_msg) {
             schedule_overlay_redraw_locked();
         }
     }
-    snprintf(g_app.status_text, sizeof(g_app.status_text),
-             "Pobieranie pogody dla: %s...", g_app.config.city);
-    set_progress_locked("loading", 5, 0, reason_msg ? reason_msg : "Inicjowanie pobierania pogody...");
+    AppLanguage lang = g_app.config.language;
+    switch (lang) {
+        case LANG_EN:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "Fetching weather for: %s...", g_app.config.city);
+            break;
+        case LANG_DE:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "Wetterdaten werden abgerufen für: %s...", g_app.config.city);
+            break;
+        case LANG_PL:
+        default:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "Pobieranie pogody dla: %s...", g_app.config.city);
+            break;
+    }
+    set_progress_locked("loading", 5, 0,
+                        reason_msg ? reason_msg : tr_ui(lang,
+                                                        "Inicjowanie pobierania pogody...",
+                                                        "Starting weather fetch...",
+                                                        "Wetterabruf wird gestartet..."));
     g_app.fetch_now = true;
     g_cond_signal(&g_app.worker_cond);
 }
@@ -737,8 +834,23 @@ static void on_param_changed(const gchar *name, const gchar *value, gpointer use
 
     g_mutex_lock(&g_app.mutex);
 
-    if (g_ascii_strcasecmp(leaf, "City") == 0) {
-        trigger_fetch_locked(value, "Zmieniono miejscowość — pobieranie pogody...");
+    if (g_ascii_strcasecmp(leaf, "Language") == 0) {
+        AppLanguage new_lang = weather_parse_language(value);
+        if (new_lang != g_app.config.language) {
+            g_app.config.language = new_lang;
+            if (g_app.weather.valid) {
+                format_weather_status_locked();
+            }
+            schedule_overlay_redraw_locked();
+            g_app.fetch_now = true;
+            g_cond_signal(&g_app.worker_cond);
+        }
+    } else if (g_ascii_strcasecmp(leaf, "City") == 0) {
+        trigger_fetch_locked(value,
+                             tr_ui(g_app.config.language,
+                                   "Zmieniono miejscowość — pobieranie pogody...",
+                                   "Location changed — fetching weather...",
+                                   "Ort geändert — Wetterdaten werden abgerufen..."));
     } else if (g_ascii_strcasecmp(leaf, "UpdateInterval") == 0) {
         g_app.config.update_interval_sec = parse_interval_param(value);
         g_cond_signal(&g_app.worker_cond);
@@ -790,6 +902,7 @@ static char *build_status_json(void) {
 
     json_t *root = json_object();
     json_object_set_new(root, "version", json_string(APP_VERSION));
+    json_object_set_new(root, "language", json_string(weather_language_code(g_app.config.language)));
     json_object_set_new(root, "city", json_string(g_app.config.city));
     json_object_set_new(root, "valid", json_boolean(g_app.weather.valid));
     json_object_set_new(root, "stale", json_boolean(g_app.weather.stale));
@@ -797,12 +910,14 @@ static char *build_status_json(void) {
     json_object_set_new(root, "temperature_c", json_real(g_app.weather.temperature_c));
     json_object_set_new(root, "cloud_cover_pct", json_integer(g_app.weather.cloud_cover_pct));
     json_object_set_new(root, "description",
-                        json_string(weather_code_description_pl(g_app.weather.weather_code,
-                                                                g_app.weather.cloud_cover_pct)));
+                        json_string(weather_code_description(g_app.weather.weather_code,
+                                                             g_app.weather.cloud_cover_pct,
+                                                             g_app.config.language)));
     json_object_set_new(root, "humidity_pct", json_integer(g_app.weather.humidity_pct));
     json_object_set_new(root, "wind_speed_kmh", json_real(g_app.weather.wind_speed_kmh));
     json_object_set_new(root, "wind_dir",
-                        json_string(weather_wind_direction_str(g_app.weather.wind_direction_deg)));
+                        json_string(weather_wind_direction_str(g_app.weather.wind_direction_deg,
+                                                               g_app.config.language)));
     json_object_set_new(root, "updated_at", json_string(g_app.weather.updated_at));
     json_object_set_new(root, "status_text", json_string(g_app.status_text));
     json_object_set_new(root, "error", json_string(g_app.last_error));
@@ -884,6 +999,7 @@ static void handle_http_client(int client_fd) {
 
     if (strstr(path, "/fetch") != NULL) {
         char req_city[128] = {0};
+        char req_lang[16] = {0};
         char *body = strstr(req, "\r\n\r\n");
         if (body) {
             body += 4;
@@ -894,13 +1010,27 @@ static void handle_http_client(int client_fd) {
                 if (json_is_string(jcity)) {
                     snprintf(req_city, sizeof(req_city), "%s", json_string_value(jcity));
                 }
+                json_t *jlang = json_object_get(jbody, "language");
+                if (json_is_string(jlang)) {
+                    snprintf(req_lang, sizeof(req_lang), "%s", json_string_value(jlang));
+                }
             }
             if (jbody) json_decref(jbody);
         }
 
         g_mutex_lock(&g_app.mutex);
+        if (req_lang[0] != '\0') {
+            AppLanguage parsed = weather_parse_language(req_lang);
+            if (parsed != g_app.config.language) {
+                g_app.config.language = parsed;
+                schedule_overlay_redraw_locked();
+            }
+        }
         trigger_fetch_locked(req_city[0] ? req_city : NULL,
-                             "Żądanie pobrania danych z GUI — uruchamianie...");
+                             tr_ui(g_app.config.language,
+                                   "Żądanie pobrania danych z GUI — uruchamianie...",
+                                   "Fetch requested from GUI — starting...",
+                                   "Abruf über die GUI angefordert — wird gestartet..."));
         g_mutex_unlock(&g_app.mutex);
 
         send_http_json(client_fd, 200, "OK", "{\"ok\":true}");
@@ -982,6 +1112,7 @@ static gpointer weather_worker_main(gpointer user_data) {
 
     while (true) {
         char city[128];
+        AppLanguage lang = LANG_PL;
         int interval_sec = DEFAULT_INTERVAL_SEC;
 
         g_mutex_lock(&g_app.mutex);
@@ -990,19 +1121,24 @@ static gpointer weather_worker_main(gpointer user_data) {
             break;
         }
         snprintf(city, sizeof(city), "%s", g_app.config.city);
+        lang = g_app.config.language;
         interval_sec = g_app.config.update_interval_sec;
         g_app.fetch_now = false;
         g_app.fetch_in_progress = true;
-        set_progress_locked("loading", 10, 0, "Etap 1/4: Rozpoczynanie pobierania danych z internetu...");
+        set_progress_locked("loading", 10, 0,
+                            tr_ui(lang,
+                                  "Etap 1/4: Rozpoczynanie pobierania danych z internetu...",
+                                  "Step 1/4: Starting internet weather fetch...",
+                                  "Schritt 1/4: Wetterdatenabruf aus dem Internet wird gestartet..."));
         g_mutex_unlock(&g_app.mutex);
 
         WeatherData fetched;
         memset(&fetched, 0, sizeof(fetched));
         char err_buf[256] = {0};
 
-        syslog(LOG_INFO, "Fetching weather for '%s'...", city);
+        syslog(LOG_INFO, "Fetching weather for '%s' (lang=%s)...", city, weather_language_code(lang));
 
-        bool ok = weather_fetch_for_city(city, &geo_cache, &fetched, err_buf, sizeof(err_buf),
+        bool ok = weather_fetch_for_city(city, lang, &geo_cache, &fetched, err_buf, sizeof(err_buf),
                                          on_weather_progress, NULL);
 
         int wait_sec = ok ? interval_sec : (interval_sec < ERROR_RETRY_SEC ? interval_sec : ERROR_RETRY_SEC);
@@ -1016,26 +1152,30 @@ static gpointer weather_worker_main(gpointer user_data) {
             continue;
         }
 
+        AppLanguage cur_lang = g_app.config.language;
         if (ok) {
             g_app.weather = fetched;
             g_app.last_error[0] = '\0';
-            const char *desc = weather_code_description_pl(fetched.weather_code,
-                                                           fetched.cloud_cover_pct);
-            const char *wdir = weather_wind_direction_str(fetched.wind_direction_deg);
-            snprintf(g_app.status_text, sizeof(g_app.status_text),
-                     "%s | %.1f°C | Zachmurzenie: %d%% (%s) | Wilgotność: %d%% | Wiatr: %.1f km/h %s | Akt.: %s",
-                     fetched.resolved_city,
-                     fetched.temperature_c,
-                     fetched.cloud_cover_pct,
-                     desc,
-                     fetched.humidity_pct,
-                     fetched.wind_speed_kmh,
-                     wdir,
-                     fetched.updated_at);
+            format_weather_status_locked();
             char done_msg[220];
-            snprintf(done_msg, sizeof(done_msg),
-                     "Etap 4/4: Zakończono — pobrano dane dla %.110s o %.20s",
-                     fetched.resolved_city, fetched.updated_at);
+            switch (cur_lang) {
+                case LANG_EN:
+                    snprintf(done_msg, sizeof(done_msg),
+                             "Step 4/4: Done — fetched weather for %.110s at %.20s",
+                             fetched.resolved_city, fetched.updated_at);
+                    break;
+                case LANG_DE:
+                    snprintf(done_msg, sizeof(done_msg),
+                             "Schritt 4/4: Fertig — Wetterdaten für %.110s um %.20s abgerufen",
+                             fetched.resolved_city, fetched.updated_at);
+                    break;
+                case LANG_PL:
+                default:
+                    snprintf(done_msg, sizeof(done_msg),
+                             "Etap 4/4: Zakończono — pobrano dane dla %.110s o %.20s",
+                             fetched.resolved_city, fetched.updated_at);
+                    break;
+            }
             set_progress_locked("ok", 100, next_epoch, done_msg);
             syslog(LOG_INFO, "Weather updated: %s", g_app.status_text);
         } else {
@@ -1045,10 +1185,25 @@ static gpointer weather_worker_main(gpointer user_data) {
             } else {
                 g_app.weather.valid = false;
             }
-            snprintf(g_app.status_text, sizeof(g_app.status_text), "Błąd: %s", err_buf);
             char fail_msg[220];
-            snprintf(fail_msg, sizeof(fail_msg),
-                     "Błąd pobierania: %.140s (ponowienie za %ds)", err_buf, wait_sec);
+            switch (cur_lang) {
+                case LANG_EN:
+                    snprintf(g_app.status_text, sizeof(g_app.status_text), "Error: %s", err_buf);
+                    snprintf(fail_msg, sizeof(fail_msg),
+                             "Fetch error: %.140s (retrying in %ds)", err_buf, wait_sec);
+                    break;
+                case LANG_DE:
+                    snprintf(g_app.status_text, sizeof(g_app.status_text), "Fehler: %s", err_buf);
+                    snprintf(fail_msg, sizeof(fail_msg),
+                             "Abruffehler: %.140s (Neuversuch in %ds)", err_buf, wait_sec);
+                    break;
+                case LANG_PL:
+                default:
+                    snprintf(g_app.status_text, sizeof(g_app.status_text), "Błąd: %s", err_buf);
+                    snprintf(fail_msg, sizeof(fail_msg),
+                             "Błąd pobierania: %.140s (ponowienie za %ds)", err_buf, wait_sec);
+                    break;
+            }
             set_progress_locked("error", 100, next_epoch, fail_msg);
             syslog(LOG_WARNING, "Weather fetch failed for '%s': %s", city, err_buf);
         }
@@ -1077,6 +1232,15 @@ static bool init_parameters(void) {
     }
 
     gchar *val = NULL;
+
+    if (ax_parameter_get(g_app.param_handle, "Language", &val, &err) && val) {
+        g_app.config.language = weather_parse_language(val);
+        g_free(val);
+        val = NULL;
+    } else {
+        g_clear_error(&err);
+        g_app.config.language = LANG_PL;
+    }
 
     if (ax_parameter_get(g_app.param_handle, "City", &val, &err) && val) {
         snprintf(g_app.config.city, sizeof(g_app.config.city), "%s", val);
@@ -1133,7 +1297,7 @@ static bool init_parameters(void) {
     }
 
     static const char *watched[] = {
-        "City", "UpdateInterval", "Position", "FontSize", "ShowOverlay", "BgTransparency"
+        "Language", "City", "UpdateInterval", "Position", "FontSize", "ShowOverlay", "BgTransparency"
     };
     for (size_t i = 0; i < sizeof(watched) / sizeof(watched[0]); i++) {
         if (!ax_parameter_register_callback(g_app.param_handle, watched[i],
@@ -1144,7 +1308,8 @@ static bool init_parameters(void) {
         }
     }
 
-    syslog(LOG_INFO, "Loaded config: City='%s', Interval=%ds, Pos=%d, Font=%d, Show=%d, BgTransp=%d%%",
+    syslog(LOG_INFO, "Loaded config: Lang=%s, City='%s', Interval=%ds, Pos=%d, Font=%d, Show=%d, BgTransp=%d%%",
+           weather_language_code(g_app.config.language),
            g_app.config.city,
            g_app.config.update_interval_sec,
            (int)g_app.config.position,
@@ -1260,6 +1425,7 @@ int main(void) {
 
     if (!init_parameters()) {
         syslog(LOG_WARNING, "Continuing with default configuration (AXParameter unavailable).");
+        g_app.config.language = LANG_PL;
         snprintf(g_app.config.city, sizeof(g_app.config.city), "%s", DEFAULT_CITY);
         g_app.config.update_interval_sec = DEFAULT_INTERVAL_SEC;
         g_app.config.position = AXOVERLAY_TOP_LEFT;
@@ -1268,9 +1434,26 @@ int main(void) {
         g_app.config.bg_transparency_pct = DEFAULT_BG_TRANSPARENCY;
     }
 
-    snprintf(g_app.status_text, sizeof(g_app.status_text),
-             "Uruchamianie ACAP_Weather v%s...", APP_VERSION);
-    set_progress_locked("loading", 5, 0, "Uruchamianie aplikacji...");
+    switch (g_app.config.language) {
+        case LANG_EN:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "Starting ACAP_Weather v%s...", APP_VERSION);
+            break;
+        case LANG_DE:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "ACAP_Weather v%s wird gestartet...", APP_VERSION);
+            break;
+        case LANG_PL:
+        default:
+            snprintf(g_app.status_text, sizeof(g_app.status_text),
+                     "Uruchamianie ACAP_Weather v%s...", APP_VERSION);
+            break;
+    }
+    set_progress_locked("loading", 5, 0,
+                        tr_ui(g_app.config.language,
+                              "Uruchamianie aplikacji...",
+                              "Starting application...",
+                              "Anwendung wird gestartet..."));
 
     if (!init_overlay()) {
         syslog(LOG_ERR, "Failed to initialize axoverlay. Exiting.");

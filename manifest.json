@@ -12,7 +12,7 @@
       "friendlyName": "ACAP_Weather",
       "vendor": "jazzu.pl",
       "vendorId": "0123456789",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "runMode": "respawn",
       "compatibleOsVersions": [
         {
@@ -37,6 +37,11 @@
         }
       ],
       "paramConfig": [
+        {
+          "name": "Language",
+          "default": "pl",
+          "type": "enum:pl|Polski,en|English,de|Deutsch"
+        },
         {
           "name": "City",
           "default": "Warszawa",
