@@ -10,7 +10,7 @@
     "setup": {
       "appName": "acap_weather",
       "friendlyName": "ACAP_Weather",
-      "vendor": "jazzu.pl",
+      "vendor": "jakub.jaz@gmail.com",
       "vendorId": "0123456789",
       "version": "1.0.6",
       "runMode": "respawn",
